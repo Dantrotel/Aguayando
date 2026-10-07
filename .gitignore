@@ -1,0 +1,7 @@
+node_modules/
+.env
+.bot.lock
+.data/
+# Obsidian: estado local del espacio de trabajo (la configuración básica sí se versiona)
+vault/.obsidian/workspace*.json
+vault/.obsidian/cache
