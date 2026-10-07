@@ -3,6 +3,7 @@ const { queues, getList, removeAt, notifyUpdate } = require('../lib/player');
 
 module.exports = {
   category: 'Cola',
+  examples: ['/remove posicion:5'],
   data: new SlashCommandBuilder()
     .setName('remove')
     .setDescription('Quita una canción de la cola')

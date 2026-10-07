@@ -169,7 +169,7 @@ Todo se configura con variables de entorno en `.env`. Solo las dos primeras son 
 ### General
 | Comando | Descripción |
 |---|---|
-| `/help` | Muestra todos los comandos del bot con su descripción (no requiere canal de voz) |
+| `/help` | Lista todos los comandos por categoría; con `comando:<nombre>` detalla argumentos, requisitos y ejemplos (no requiere canal de voz) |
 | `/status` | Latencia, uptime, servidores, cola y versiones (no requiere canal de voz) |
 
 ### Panel de botones

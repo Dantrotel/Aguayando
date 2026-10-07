@@ -4,6 +4,7 @@ const { queues, setLoop, setVolume, setAutoplay, notifyUpdate } = require('../li
 
 module.exports = {
   category: 'Administración',
+  examples: ['/settings volumen nivel:80', '/settings dj rol:@DJ', '/settings ver'],
   data: new SlashCommandBuilder()
     .setName('settings')
     .setDescription('Ajustes del servidor')

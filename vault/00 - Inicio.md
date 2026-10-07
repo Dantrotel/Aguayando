@@ -60,7 +60,7 @@ Documentación completa del bot de música para Discord. Está escrita para abri
 | Aspecto | Valor |
 |---|---|
 | Comandos | 21 |
-| Tests | 71 (`node:test`) |
+| Tests | 78 (`node:test`) |
 | Node requerido | ≥ 22.12 |
 | Fases completadas | 1–5, A, B, D |
 | Siguiente | Fase C (filtros + seek) — ver [[Roadmap]] |

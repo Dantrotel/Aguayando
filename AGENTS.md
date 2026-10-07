@@ -29,7 +29,7 @@ Bot de música de Discord en Node.js (discord.js v14 + @discordjs/voice) que usa
 - `lib/player.js` — estado por servidor en un `Map` (`queues`): cola `current` + `songs`, voz, loop, volumen, historial, **prefetch**, **autoplay**, persistencia, `restoreQueues()` y el mecanismo **`restart`** (reabrir la misma pista en su posición).
 - `lib/ui.js` — panel de botones; el player lo notifica por callback (`setQueueUpdateHandler`), no lo importa.
 - `lib/ytdlp.js` — **todo** lo de yt-dlp/FFmpeg: `resolve`, `resolvePlaylist`, `resolveRelated`, `autocomplete`, `openStream`, `resourceFromOpened` (volumen + seek), `ffmpegArgs`.
-- `lib/commands.js` — cargador dinámico de `commands/*.js` (contrato: `category` + `data` + `execute`; opcional `autocomplete`, `requiresQueue`, `djOnly`, `allowOutsideVoice`, `handleButton`/`handleSelect`).
+- `lib/commands.js` — cargador dinámico de `commands/*.js` (contrato: `category` + `data` + `execute`; opcional `autocomplete`, `requiresQueue`, `djOnly`, `allowOutsideVoice`, `examples`, `handleButton`/`handleSelect`).
 - `lib/dj.js` — rol de DJ: `checkDj` solo restringe si hay `djRoleId` configurado **y** 2+ oyentes humanos (`countListeners`).
 - `events/interactionCreate.js` — componentes por prefijo (`music:` → `lib/ui`; si no, nombre de comando → su `handleButton`/`handleSelect`), luego autocompletado y slash commands; exige canal de voz a todos salvo `allowOutsideVoice`, y aplica `djOnly`.
 - `test/*.test.js` — tests unitarios; aíslan `DATA_DIR` temporal y fijan `PREFETCH=false`, `AUTO_RESUME=false`.

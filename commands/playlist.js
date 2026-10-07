@@ -4,6 +4,7 @@ const { getQueue, getList, enqueue, ensurePlaying } = require('../lib/player');
 
 module.exports = {
   category: 'Biblioteca',
+  examples: ['/playlist save nombre:fiesta', '/playlist load nombre:fiesta', '/playlist list'],
   data: new SlashCommandBuilder()
     .setName('playlist')
     .setDescription('Guarda y carga tus playlists')

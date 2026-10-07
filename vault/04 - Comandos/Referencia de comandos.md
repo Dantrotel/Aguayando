@@ -59,7 +59,7 @@ updated: 2026-10-07
 ## General
 | Comando | Resumen |
 |---|---|
-| `/help` | Embed con **todos** los comandos agrupados por categoría. Se construye desde los comandos cargados, así que refleja los nuevos comandos solo. **No** requiere canal de voz (`allowOutsideVoice`) |
+| `/help` | Lista todos los comandos agrupados por categoría (descripción de cada uno). Con `comando:<nombre>` (autocompletado) detalla uno: argumentos, subcomandos, requisitos y ejemplos. Se construye desde los comandos cargados, así que refleja los nuevos solo. **No** requiere canal de voz (`allowOutsideVoice`) |
 | `/status` | Latencia de API, uptime, servidores, canciones en cola, versión del bot/Node/yt-dlp. **No** requiere canal de voz |
 
 ## Añadir un comando nuevo

@@ -3,6 +3,7 @@ const { queues, getList, jumpTo, notifyUpdate } = require('../lib/player');
 
 module.exports = {
   category: 'Reproducción',
+  examples: ['/skipto posicion:3'],
   data: new SlashCommandBuilder()
     .setName('skipto')
     .setDescription('Salta directamente a una canción de la cola')

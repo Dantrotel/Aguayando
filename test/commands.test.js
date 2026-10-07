@@ -40,3 +40,21 @@ test('los comandos restringidos a DJ coinciden con la lista acordada', () => {
     .sort();
   assert.deepEqual(djOnly, DJ_ONLY);
 });
+
+test('los examples, si existen, son ejemplos de uso que empiezan por /', () => {
+  const files = fs.readdirSync(COMMANDS_DIR).filter((f) => f.endsWith('.js'));
+  let conEjemplos = 0;
+  for (const file of files) {
+    const mod = require(path.join(COMMANDS_DIR, file));
+    if (mod.examples == null) continue;
+    assert.ok(Array.isArray(mod.examples), `${file}: examples debe ser un array`);
+    assert.ok(mod.examples.length > 0, `${file}: examples no puede estar vacío`);
+    for (const example of mod.examples) {
+      assert.equal(typeof example, 'string', `${file}: ejemplo sin texto`);
+      assert.match(example, /^\//, `${file}: el ejemplo debe empezar por / (${example})`);
+    }
+    conEjemplos++;
+  }
+  // Los comandos con argumentos deben explicarse; sin ejemplo no sirve el detalle.
+  assert.ok(conEjemplos >= 10, `se esperaban examples en al menos 10 comandos, hay ${conEjemplos}`);
+});

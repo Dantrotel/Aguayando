@@ -8,7 +8,7 @@ updated: 2026-10-07
 ## Estado actual
 | Comprobación | Resultado (2026-10-07) |
 |---|---|
-| Tests (`npm test`) | **71** pasan |
+| Tests (`npm test`) | **78** pasan |
 | ESLint (`npm run lint`) | 0 avisos |
 | Prettier (`--check`) | Todo formateado |
 | `node --check` | OK en todos los `.js` |
@@ -21,7 +21,8 @@ updated: 2026-10-07
 | `store.test.js` | Escritura atómica, fallback ante JSON roto, `flushAll` |
 | `library.test.js` | Favoritos y playlists (añadir, duplicado, borrar, persistir) |
 | `player.test.js` | Cola (enqueue, playNext, remove, shuffle, clear), límites, loop/volumen, persistencia, **apagado conserva la cola**, **fusión de `djRoleId`**, autoplay (estado), **reinicio de pista (volumen, `skipto 1`)**, posición con seek |
-| `commands.test.js` | Contrato de **todos** los comandos (data, execute, nombre único, categoría) y lista `djOnly` congelada |
+| `commands.test.js` | Contrato de **todos** los comandos (data, execute, nombre único, categoría), lista `djOnly` congelada y formato de `examples` |
+| `help.test.js` | `/help`: listado por categoría, detalle (`argumentos`/`requisitos`/`ejemplos`), nombre con `/` y en mayúsculas, desconocido efímero, subcomandos y autocompletado |
 | `queue.test.js` | Paginación de `/queue` (página 1, botones, límites, fuera de rango, vacío) |
 | `play.test.js` | Selector de `/play`: abre con 2+ resultados, encola la elegida, usuario ajeno, selector caducado, URL directa sin selector |
 | `dj.test.js` | `checkDj`: sin rol, 1 oyente, bloqueo con 2+, DJ y moderador pasan; `countListeners` ignora bots |

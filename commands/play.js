@@ -52,6 +52,7 @@ function tryEnqueue(interaction, song) {
 
 module.exports = {
   category: 'Reproducción',
+  examples: ['/play cancion:never gonna give you up', '/play cancion:https://youtu.be/dQw4w9WgXcQ'],
   data: new SlashCommandBuilder()
     .setName('play')
     .setDescription('Reproduce una canción de YouTube')

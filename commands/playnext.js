@@ -5,6 +5,7 @@ const { settings } = require('../config');
 
 module.exports = {
   category: 'Reproducción',
+  examples: ['/playnext cancion:bohemian rhapsody'],
   data: new SlashCommandBuilder()
     .setName('playnext')
     .setDescription('Reproduce una canción justo después de la actual')

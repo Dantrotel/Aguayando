@@ -4,6 +4,7 @@ const { queues, enqueue, ensurePlaying } = require('../lib/player');
 
 module.exports = {
   category: 'Biblioteca',
+  examples: ['/fav add', '/fav list', '/fav play nombre:mi rola'],
   data: new SlashCommandBuilder()
     .setName('fav')
     .setDescription('Gestiona tus canciones favoritas')

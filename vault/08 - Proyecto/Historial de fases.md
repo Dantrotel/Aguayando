@@ -73,6 +73,8 @@ Además: `MEMORY.md`, este vault y un README nuevo.
 ## Comando `/help`
 Nuevo comando (20 en total): embed con todos los comandos agrupados por categoría, construido **desde los comandos cargados** (no de una lista estática), por lo que refleja los nuevos comandos automáticamente. Cada comando declara su `category` (`Reproducción`, `Cola`, `Audio`, `Biblioteca`, `Administración`, `General`). Es el primer comando con `allowOutsideVoice: true`: **no** exige estar en un canal de voz. El contrato ampliado está en [[lib - commands]] y el test de contrato en `test/commands.test.js`.
 
+**Ampliación posterior (2026-10-07):** la opción `comando:<nombre>` (con autocompletado) abre el **detalle** de un comando: descripción, argumentos o subcomandos, requisitos (canal de voz / música activa / rol DJ) y ejemplos. Los ejemplos salen del nuevo campo opcional `examples` del comando; si un comando sin argumentos no lo tiene, se usa el propio `/comando`. Tests: `test/help.test.js`.
+
 ## Métricas por hito
 | Hito | Comandos | Tests |
 |---|---|---|
@@ -84,5 +86,6 @@ Nuevo comando (20 en total): embed con todos los comandos agrupados por categor�
 | Cierre (documentación) | 19 | 42 |
 | `/help` | 20 | 49 |
 | **Fase D** | **21** | **71** |
+| Detalle en `/help` | 21 | **78** |
 
 Siguiente: [[Roadmap]] · Pendiente conocido: [[Deuda técnica]]

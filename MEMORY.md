@@ -5,7 +5,7 @@
 ## Estado
 - Bot de música Discord: discord.js 14.27 + @discordjs/voice 0.19.2 + yt-dlp. Corre en el PC del usuario (Windows).
 - **Node >= 22.12** (lo exige @discordjs/voice; CI y `engines` alineados).
-- 21 comandos · 71 tests · lint y prettier limpios · **es repo git** (commit inicial `9c27103`; CI sin ejecutar: falta remoto).
+- 21 comandos · 78 tests · lint y prettier limpios · **es repo git** (commit inicial `9c27103`; CI sin ejecutar: falta remoto).
 - Hecho: Fases 1-5 (robustez, módulos, funciones, fiabilidad, calidad) + A (persistencia/reanudar) + B (autoplay) + **D (UX)**.
 - Pendiente, en este orden: **C** (filtros + seek) → **E** (Docker/PM2) → **F** (i18n, letras).
 
@@ -36,7 +36,8 @@
 
 ## Fase D entregada el 2026-10-07 (con tests)
 - `/help` y `/status` · `/queue` paginado con botones · selector de 5 resultados en `/play` · carátulas + mención real
-  de quien la pidió · rol DJ aplicado (`lib/dj.js`) · botones con comprobación de canal de voz · voto-skip.
+  de quien la pidió · rol DJ aplicado (`lib/dj.js`) · botones con comprobación de canal de voz · voto-skip ·
+  **`/help` con detalle** (`comando:<nombre>`: argumentos, requisitos y ejemplos, con autocompletado).
 
 ## Verificado en vivo vs solo en tests
 - En vivo: `/play` con voz real (logs post-DAVE), arranque, deploy, 2ª instancia bloqueada, lock obsoleto.

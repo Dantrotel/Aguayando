@@ -3,6 +3,7 @@ const { setAutoplay } = require('../lib/player');
 
 module.exports = {
   category: 'Audio',
+  examples: ['/autoplay estado:on'],
   data: new SlashCommandBuilder()
     .setName('autoplay')
     .setDescription('Activa o desactiva la radio infinita (relacionadas al terminar la cola)')
