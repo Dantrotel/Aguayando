@@ -16,7 +16,10 @@ module.exports = {
   async execute(interaction) { ... },      // obligatorio
   async autocomplete(interaction) { ... }, // opcional
   requiresQueue: true,                     // opcional
-  allowOutsideVoice: true,                 // opcional: no exige canal de voz (ej. /help)
+  djOnly: true,                            // opcional: solo DJ (ver lib/dj)
+  allowOutsideVoice: true,                 // opcional: no exige canal de voz (/help, /status)
+  async handleButton(interaction) { ... }, // opcional: atiende sus propios botones "miComando:..."
+  async handleSelect(interaction) { ... }, // opcional: atiende sus menús "miComando:..."
 };
 ```
 Los módulos sin `data` o sin `execute` se **ignoran con un aviso**.
@@ -24,10 +27,12 @@ Los módulos sin `data` o sin `execute` se **ignoran con un aviso**.
 Categorías válidas (orden en `/help`): `Reproducción`, `Cola`, `Audio`, `Biblioteca`, `Administración`, `General`.
 
 - `requiresQueue: true` → [[events - interactionCreate]] rechaza el comando si no hay `queue.current`.
-- `allowOutsideVoice: true` → [[events - interactionCreate]] no exige canal de voz (solo lo usa `/help`; el resto sí lo exige).
+- `djOnly: true` → [[events - interactionCreate]] aplica `checkDj` (lista cerrada: `stop`, `skip`, `volume`, `clear`, `loop`).
+- `allowOutsideVoice: true` → no exige canal de voz (lo usan `/help` y `/status`; el resto sí).
 - `autocomplete` → se invoca para interacciones de autocompletado de ese comando.
+- `handleButton` / `handleSelect` → si el prefijo del `customId` es el nombre del comando, [[events - interactionCreate]] les pasa el componente → [[ADR-010 Componentes por prefijo]].
 
-El test `test/commands.test.js` verifica el contrato (data, execute, nombre único y categoría) para todos los comandos.
+El test `test/commands.test.js` verifica el contrato (data, execute, nombre único, categoría) y que la lista `djOnly` sea exactamente la acordada.
 
 ## Añadir un comando (receta)
 1. Crea `commands/miComando.js` con el contrato anterior.

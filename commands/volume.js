@@ -3,6 +3,7 @@ const { setVolume, notifyUpdate } = require('../lib/player');
 
 module.exports = {
   category: 'Audio',
+  djOnly: true, // con rol de DJ configurado y 2+ oyentes, solo DJ
   data: new SlashCommandBuilder()
     .setName('volume')
     .setDescription('Ajusta el volumen (0-200)')

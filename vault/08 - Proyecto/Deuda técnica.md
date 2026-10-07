@@ -9,26 +9,20 @@ Registro **honesto** de lo que no funciona del todo o no está verificado. Resum
 
 ## Abiertos
 
-### 🔴 El rol de DJ no se aplica
-`/settings dj` guarda `djRoleId` y `/settings ver` lo muestra, pero **ningún comando ni botón lo comprueba**. → Fase D.3 ([[Roadmap]]).
-
-### 🔴 `/queue` falla con colas largas
-Un solo mensaje de texto; con muchas canciones supera los 2000 caracteres de Discord. → Fase D.2.
-
-### 🟠 Los botones no comprueban nada
-`handleButton` no verifica que quien pulsa esté en el canal de voz (ni rol DJ). Cualquier miembro del servidor con acceso al canal de texto puede parar la música. → [[lib - ui]], Fase D.3.
-
 ### 🟠 Voz obligatoria para casi todos los comandos
-`interactionCreate` exige estar en un canal de voz para todos los comandos salvo `/help` (`allowOutsideVoice`). Es una decisión heredada; probablemente solo debería aplicarse a los que afectan a la reproducción (`/queue`, `/history`, `/settings`, `/playlist list`… siguen pidiéndola).
+`interactionCreate` exige estar en un canal de voz para todos los comandos salvo `/help` y `/status` (`allowOutsideVoice`). Es una decisión heredada; probablemente solo debería aplicarse a los que afectan a la reproducción (`/queue`, `/history`, `/settings`, `/playlist list`… siguen pidiéndola).
+
+### 🟠 En slash no se comprueba el mismo canal que el bot
+Los **botones** exigen estar en el canal del bot; los slash commands solo piden estar en *algún* canal de voz. Alguien desde otro canal podría controlar la reproducción (en el voto-skip lo rechaza `registerSkipVote`, pero no en el resto).
+
+### 🟠 `/playnext` no ofrece selector
+El selector de resultados es de `/play`; `/playnext` sigue cogiendo el primer resultado de la búsqueda.
 
 ### 🟠 Una URL con `list=` siempre es playlist
 Pegar `…watch?v=X&list=RDX` encola hasta 50 de la mix en vez de solo `X`. Habría que distinguir mixes `RD…`/`start_radio` de playlists reales.
 
 ### 🟠 Los `0` explícitos no desactivan nada
 `PLAY_COOLDOWN_MS=0` vale 3000 y `RESUME_MAX_AGE_H=0` vale 24 (`parseInt(x) || defecto`). La rama `playCooldownMs <= 0` de `play.js` es inalcanzable. Usar `Number.isFinite` en vez de `||`. → [[Variables de entorno]]
-
-### 🟡 Pie del embed con ID crudo
-El panel y `/nowplaying` muestran «Pedida por 123456789…» en vez de una mención.
 
 ### 🟡 `autoQueueRelated` no programa la desconexión si `seed === autoSeed`
 En ese caso retorna sin pasar por el camino de inactividad; el bot podría quedarse conectado sin nada que reproducir. Caso raro (mismo origen dos veces seguidas).
@@ -40,18 +34,22 @@ En ese caso retorna sin pasar por el camino de inactividad; el bot podría queda
 - `buildResource` está exportado pero ya no se usa (código muerto).
 - El panel no se redibuja tras un reinicio hasta el siguiente comando o evento.
 - `loop: queue` combinado con autoplay no está probado.
-- Los comandos (`execute`) no tienen tests; solo las funciones de `lib/`.
-- **No es un repositorio git**; el CI no se ha ejecutado nunca → [[Calidad y CI]].
+- Los `execute` de la mayoría de comandos no tienen tests (sí los de `/queue` y `/play`); el selector, el rol DJ y el voto-skip **solo** están probados con mocks.
+- **El CI no se ha ejecutado nunca**: hay repo git local (commit `9c27103`) pero sin remoto → [[Calidad y CI]].
 
 ## Verificado en vivo vs solo en tests
 | Verificado en vivo | Solo tests o mocks |
 |---|---|
-| `/play` con voz real (registros tras actualizar a voice 0.19) | Panel y botones |
+| `/play` con voz real (registros tras actualizar a voice 0.19) | Panel y botones (incluidas sus comprobaciones de canal/rol) |
 | Arranque, `deploy`, bloqueo de segunda instancia, candado obsoleto | Autocompletado en el cliente |
 | `resolve`, `resolvePlaylist`, `resolveRelated`, `autocomplete` contra YouTube real | `/playlist`, `/fav`, `/settings` |
 | Seek con FFmpeg (el player llegó a `playing`) | Reanudación tras reinicio, apagado con Ctrl+C |
-| | Autoplay con voz, prefetch con voz, `/volume` corregido |
+| `git init` + primer commit (sin remoto, CI sin ejecutar) | Autoplay con voz, prefetch con voz, `/volume` corregido |
 | | Cola inerte restaurada (arranque, skip/remove, canal conservado) |
+| | Fase D entera: selector de `/play`, `/queue` paginado, rol DJ, voto-skip, `/status`, carátulas |
+
+## Cerrados con la Fase D (2026-10-07)
+`/queue` con colas largas (ahora paginado) · botones sin comprobar canal de voz · rol DJ guardado pero sin aplicar (ahora `djOnly` + `lib/dj.js`) · pie del embed con ID crudo (ahora mención en un campo). Detalle en [[Historial de fases]].
 
 ## Corregidos el 2026-10-07 (para el registro)
 Apagado que borraba `queues.json` ([[ADR-009 Apagado que guarda antes de destruir]]) · `persistGuild` que borraba `djRoleId` · `failStreak` no consecutivo · `/volume` que saltaba la pista · `/skipto 1` que saltaba en vez de reiniciar · `positionMs` sin el seek · CI en Node 20 · **cola restaurada sin reproducir que quedaba inerte**: `/play`, `/playnext`, `/playlist load` y `/fav play` llaman siempre a `ensurePlaying` (con guarda de `queue.loading`), `skip`/`removeAt(1)`/`jumpTo(n)` usan `stopAndAdvance` (avanzan a mano cuando el player está idle, `stop()` no emite el evento y dejaba `skipFlag` colgado), `/resume` arranca la cola detenida y `/pause` responde con honestidad; `restoreQueues` recupera `channel`/`textChannel` aunque no reanude y `serializeQueue` conserva `voiceChannelId` como respaldo. Detalle en [[Historial de fases]].

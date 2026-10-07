@@ -9,14 +9,16 @@ updated: 2026-10-07
 **Único punto de contacto con `yt-dlp` y FFmpeg.** Ningún otro módulo lanza esos procesos → [[ADR-001 yt-dlp como backend]].
 
 ## Exporta
-`isUrl`, `isPlaylistUrl`, `resolve`, `resolvePlaylist`, `resolveRelated`, `videoId`, `autocomplete`, `openStream`, `resourceFromOpened`, `buildResource`, `closeOpened`, `ffmpegArgs`.
+`isUrl`, `isPlaylistUrl`, `resolve`, `search`, `version`, `resolvePlaylist`, `resolveRelated`, `videoId`, `autocomplete`, `openStream`, `resourceFromOpened`, `buildResource`, `closeOpened`, `ffmpegArgs`.
 
 ## Metadatos (sin descargar)
-Todas usan `runYtDlp` (timeout 30 s, buffer 4 MB) y los argumentos comunes de cookies/proxy (`baseArgs`).
+Todas usan `runYtDlp` (timeout 30 s, buffer 4 MB) y los argumentos comunes de cookies/proxy (`baseArgs`). Las que devuelven una canción imprimen `SONG_PRINT` = `título \t duración \t URL \t carátula`.
 
 | Función | Qué hace |
 |---|---|
-| `resolve(query)` | **Una sola llamada**: si es URL extrae metadatos; si no, `ytsearch1:<texto>`. Devuelve `{ title, url, duration }` o `null` |
+| `resolve(query)` | **Una sola llamada**: si es URL extrae metadatos; si no, `ytsearch1:<texto>`. Devuelve `{ title, url, duration, thumbnail }` o `null` |
+| `search(query, limit=5)` | `ytsearch<n>:` con `SONG_PRINT`; devuelve un **array** de canciones (alimenta el selector de `/play`) |
+| `version()` | `yt-dlp --version` con timeout de 5 s (para `/status`); `null` si falla |
 | `resolvePlaylist(url)` | `--flat-playlist`; devuelve la lista de canciones |
 | `resolveRelated(url, limit=10)` | Mix de YouTube (`watch?v=<id>&list=RD<id>`), sin la canción de origen |
 | `videoId(url)` | Extrae el ID de 11 caracteres (`v=`, `youtu.be/`, `/shorts/`, `/embed/`) |

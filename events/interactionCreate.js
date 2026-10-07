@@ -1,20 +1,31 @@
 const { MessageFlags } = require('discord.js');
 const logger = require('../lib/logger');
 const { queues } = require('../lib/player');
+const { checkDj } = require('../lib/dj');
 
 module.exports = {
   name: 'interactionCreate',
 
   async execute(interaction, client) {
-    // Botones del panel de control.
-    if (interaction.isButton()) {
+    // Componentes interactivos (botones y menús): el prefijo del customId dice
+    // quién los publica. "music" es el panel de lib/ui; el resto son comandos
+    // (p. ej. "queue:2" pagina /queue y "play:select" es el selector de /play).
+    if (interaction.isButton() || interaction.isStringSelectMenu()) {
+      const prefix = interaction.customId.split(':')[0];
+      const method = interaction.isButton() ? 'handleButton' : 'handleSelect';
       try {
-        const { handleButton, BUTTON_PREFIX } = require('../lib/ui');
-        if (interaction.customId.startsWith(`${BUTTON_PREFIX}:`)) {
-          return await handleButton(interaction);
+        if (prefix === 'music' && interaction.isButton()) {
+          const { handleButton, BUTTON_PREFIX } = require('../lib/ui');
+          if (interaction.customId.startsWith(`${BUTTON_PREFIX}:`)) {
+            return await handleButton(interaction);
+          }
+        }
+        const command = client.commands.get(prefix);
+        if (command && typeof command[method] === 'function') {
+          return await command[method](interaction);
         }
       } catch (err) {
-        logger.error('Error en botón:', err);
+        logger.error('Error en componente:', err);
       }
       return;
     }
@@ -52,6 +63,12 @@ module.exports = {
     // Comandos marcados como requiresQueue necesitan una reproducción activa.
     if (command.requiresQueue && !queues.get(guildId)?.current) {
       return interaction.reply({ content: '❌ No hay nada reproduciéndose.', flags: MessageFlags.Ephemeral });
+    }
+
+    // Rol DJ: con rol configurado y 2+ oyentes, los comandos fuertes son solo de DJ.
+    if (command.djOnly) {
+      const djError = checkDj(member, guildId, member.voice.channel);
+      if (djError) return interaction.reply({ content: djError, flags: MessageFlags.Ephemeral });
     }
 
     try {

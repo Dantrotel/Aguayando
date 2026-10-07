@@ -40,6 +40,22 @@ Tests con `node:test` (19), ESLint 9, Prettier, workflow de CI. → [[Calidad y 
 ### Fase B — Autoplay
 `resolveRelated`, `autoQueueRelated`, `/autoplay` (19 comandos). Tests: 34. → [[ADR-006 Autoplay opt-in]]
 
+### Fase D — Experiencia de usuario (2026-10-07)
+De 19 a **21 comandos** y de 49 a **71 tests**. Todo con test de regresión:
+| Mejora | Detalle |
+|---|---|
+| `/help` | Embed dinámico por categoría, `allowOutsideVoice` (ver más abajo) |
+| `/status` | Latencia, uptime, servidores, cola y versiones (`ytdlp.version()`) |
+| Selector en `/play` | `ytdlp.search(query, 5)` → `StringSelectMenu`; los resultados se guardan con TTL de 5 min y solo el usuario original puede elegir |
+| `/queue` paginado | Embed de 10 por página + botones `queue:<n>`; el comando exporta `handleButton` → [[ADR-010 Componentes por prefijo]] |
+| Rol DJ aplicado | `lib/dj.js` (`checkDj`, `countListeners`), flag `djOnly` en 5 comandos, también en el panel → [[ADR-011 Rol DJ y voto-skip]] |
+| Botones con permisos | Comprueban canal de voz **y** canal del bot antes de actuar |
+| Voto-skip | `registerSkipVote`: mayoría con 3+ oyentes, votos efímeros caducan al cambiar de pista |
+| Carátulas y mención | `thumbnail` en el embed del panel y `/nowplaying`; «Pedida por» pasa de pie con ID a campo con `<@id>` |
+| Repo git | `git init` + primer commit `9c27103` (`.env`, `.data/`, `node_modules/` fuera) |
+
+Tests nuevos: `commands`, `queue`, `play`, `dj`, `skipvote`.
+
 ## Cierre de la jornada: documentación y correcciones
 Al documentar el código aparecieron fallos que los tests anteriores no cubrían. Se corrigieron con test de regresión cada uno (→ **42 tests**):
 | Fallo | Corrección |
@@ -67,5 +83,6 @@ Nuevo comando (20 en total): embed con todos los comandos agrupados por categor�
 | Fase B | 19 | 34 |
 | Cierre (documentación) | 19 | 42 |
 | `/help` | 20 | 49 |
+| **Fase D** | **21** | **71** |
 
 Siguiente: [[Roadmap]] · Pendiente conocido: [[Deuda técnica]]

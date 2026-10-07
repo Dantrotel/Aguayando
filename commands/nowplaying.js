@@ -25,7 +25,9 @@ module.exports = {
         { name: 'Volumen', value: `${Math.round(queue.volume * 100)}%`, inline: true },
       );
 
-    if (song.requestedBy) embed.setFooter({ text: `Pedida por ${song.requestedBy}` });
+    if (song.thumbnail) embed.setThumbnail(song.thumbnail);
+    // Mención real en un campo: el texto del pie no renderiza menciones.
+    if (song.requestedBy) embed.addFields({ name: 'Pedida por', value: `<@${song.requestedBy}>`, inline: true });
     if (queue.loop !== 'off') {
       embed.addFields({ name: 'Bucle', value: queue.loop === 'track' ? '🔂 Pista' : '🔁 Cola', inline: true });
     }

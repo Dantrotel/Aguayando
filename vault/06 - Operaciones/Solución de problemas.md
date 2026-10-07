@@ -59,8 +59,8 @@ Para el bot y borra la carpeta `.data/`. → [[Archivos de datos]]
 Un archivo de `.data/` está corrupto; se usa el valor por defecto. Se sobrescribirá al guardar: restaura una copia si la tienes.
 
 ## Interfaz
-### `/queue` falla con colas largas
-Supera los 2000 caracteres de un mensaje de Discord. Pendiente de paginar → [[Roadmap]].
+### Los botones de `/queue` o el selector de `/play` no responden
+Los manejadores (`handleButton`/`handleSelect`) se cargan con los comandos: si acabas de tocar código, **reinicia** el bot. Si el selector contesta «⏳ El selector caducó», vuelve a pedir `/play` (caduca a los 5 min). → [[ADR-010 Componentes por prefijo]]
 
 ### El panel no aparece o no se actualiza
 Se dibuja en el canal donde se usó el primer comando, tras un comando o evento. Si borraste el mensaje se recrea en el siguiente refresco. → [[Panel de control]]

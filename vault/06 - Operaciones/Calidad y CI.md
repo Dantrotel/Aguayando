@@ -8,7 +8,7 @@ updated: 2026-10-07
 ## Estado actual
 | Comprobación | Resultado (2026-10-07) |
 |---|---|
-| Tests (`npm test`) | **42** pasan |
+| Tests (`npm test`) | **71** pasan |
 | ESLint (`npm run lint`) | 0 avisos |
 | Prettier (`--check`) | Todo formateado |
 | `node --check` | OK en todos los `.js` |
@@ -21,6 +21,11 @@ updated: 2026-10-07
 | `store.test.js` | Escritura atómica, fallback ante JSON roto, `flushAll` |
 | `library.test.js` | Favoritos y playlists (añadir, duplicado, borrar, persistir) |
 | `player.test.js` | Cola (enqueue, playNext, remove, shuffle, clear), límites, loop/volumen, persistencia, **apagado conserva la cola**, **fusión de `djRoleId`**, autoplay (estado), **reinicio de pista (volumen, `skipto 1`)**, posición con seek |
+| `commands.test.js` | Contrato de **todos** los comandos (data, execute, nombre único, categoría) y lista `djOnly` congelada |
+| `queue.test.js` | Paginación de `/queue` (página 1, botones, límites, fuera de rango, vacío) |
+| `play.test.js` | Selector de `/play`: abre con 2+ resultados, encola la elegida, usuario ajeno, selector caducado, URL directa sin selector |
+| `dj.test.js` | `checkDj`: sin rol, 1 oyente, bloqueo con 2+, DJ y moderador pasan; `countListeners` ignora bots |
+| `skipvote.test.js` | Voto-skip: directo con <3, mayoría con 3+, canal equivocado, caducidad al cambiar de pista |
 
 Runner nativo `node:test` (sin dependencias). Técnicas en [[Guía de desarrollo]].
 
@@ -40,9 +45,9 @@ En cada *push* a `main`/`master` y en *pull requests*:
 6. `npm test`
 
 > [!warning] El CI nunca se ha ejecutado
-> El proyecto **no es un repositorio git** todavía. El workflow está listo pero sin probar. Al hacer `git init` y subirlo, comprueba la primera ejecución. Originalmente usaba Node 20, incompatible con `@discordjs/voice` (exige ≥ 22.12); se corrigió el 2026-10-07 y se añadió `engines` a `package.json`.
+> Ya hay **repositorio git local** (primer commit `9c27103`, 2026-10-07) pero **sin remoto**, así que el workflow sigue sin ejecutarse: al subirlo a GitHub, comprueba la primera ejecución. Originalmente usaba Node 20, incompatible con `@discordjs/voice` (exige ≥ 22.12); se corrigió el 2026-10-07 y se añadió `engines` a `package.json`.
 
 ## Lo que falta
-Cobertura de código, tests de integración con voz, y pruebas de los comandos (hoy se prueban las funciones de `lib/`, no los `execute`). Ver [[Roadmap]] (Fase F).
+Cobertura de código, tests de integración con voz, y pruebas de los `execute` restantes (hoy los cubren `queue.test.js` y `play.test.js`; el resto, no). Ver [[Roadmap]] (Fase F).
 
 Ver: [[Guía de desarrollo]] · [[Deuda técnica]]

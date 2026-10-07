@@ -28,6 +28,12 @@
 - 🎶 **Reproducción desde YouTube** por nombre o URL, con **autocompletado** y soporte de **playlists** (hasta 50 pistas por petición).
 - 📋 **Cola por servidor**: saltar, mezclar, quitar, repetir pista o cola, insertar «a continuación» y saltar a una posición.
 - 🎛️ **Panel con botones** (anterior · pausa · siguiente · repetir · mezclar · parar) que se actualiza solo.
+- 🔎 **Selector de resultados**: `/play` con texto ofrece los mejores resultados en un menú (las URLs van directas).
+- 📃 **`/queue` paginado** con botones, para colas largas.
+- 🖼️ **Carátulas** en el panel y en `/nowplaying`, con mención real de quien pidió la canción.
+- 🗳️ **Voto-skip**: con 3 o más oyentes, saltar la canción exige mayoría.
+- 🎚️ **Rol DJ opcional** (`/settings dj`): con rol configurado y 2+ oyentes, `stop`, `skip`, `volume`, `clear` y `loop` son solo de DJ.
+- 📈 **`/status`** con latencia, uptime, servidores, cola y versiones.
 - 💾 **Persistencia**: ajustes, historial, playlists y favoritos en disco; la cola y la **posición** sobreviven a un reinicio (reanudación automática).
 - 📻 **Autoplay (radio infinita)**: al acabar la cola, encola canciones relacionadas. Desactivado por defecto.
 - 🔊 **Volumen** de 0 a 200 %.
@@ -127,7 +133,7 @@ Todo se configura con variables de entorno en `.env`. Solo las dos primeras son 
 |---|---|
 | `/play <canción>` | Reproduce o encola una canción o playlist (nombre o URL, con autocompletado) |
 | `/playnext <canción>` | Inserta una canción justo después de la actual |
-| `/skip` | Salta la canción actual |
+| `/skip` | Salta la actual (con 3+ oyentes hace falta mayoría: voto) |
 | `/skipto <posición>` | Salta a una posición de la cola (1 reinicia la actual) |
 | `/pause` · `/resume` | Pausa y reanuda |
 | `/stop` | Detiene la música y desconecta el bot |
@@ -164,9 +170,10 @@ Todo se configura con variables de entorno en `.env`. Solo las dos primeras son 
 | Comando | Descripción |
 |---|---|
 | `/help` | Muestra todos los comandos del bot con su descripción (no requiere canal de voz) |
+| `/status` | Latencia, uptime, servidores, cola y versiones (no requiere canal de voz) |
 
 ### Panel de botones
-Cada reproducción publica un mensaje con **⏮️ ⏯️ ⏭️ 🔁 🔀 ⏹️** que refleja el estado en directo.
+Cada reproducción publica un mensaje con **⏮️ ⏯️ ⏭️ 🔁 🔀 ⏹️** que refleja el estado en directo. Los botones exigen estar en el mismo canal de voz que el bot (y el rol DJ para los comandos fuertes).
 
 ## 🧱 Arquitectura
 
@@ -174,7 +181,7 @@ Cada reproducción publica un mensaje con **⏮️ ⏯️ ⏭️ 🔁 🔀 ⏹�
 index.js                      Arranque, eventos de Discord y apagado ordenado
 config.js                     Validación de entorno, ajustes y candado de instancia única
 deploy-commands.js            Registro de slash commands
-commands/*.js                 Un archivo por comando (20)
+commands/*.js                 Un archivo por comando (21)
 events/interactionCreate.js   Enrutado de comandos, botones y autocompletado
 lib/
 ├─ player.js                  Estado por servidor: cola, voz, reproducción, autoplay, persistencia
@@ -193,6 +200,7 @@ vault/                        Documentación completa (Obsidian)
 - **Opus directo**: el audio de YouTube (WebM/Opus) se envía a Discord sin transcodificar; FFmpeg solo entra para volumen, seek o formatos no-Opus.
 - **Cola con `current` + `songs`**: la canción que suena va aparte de las que esperan.
 - **Datos aislados**: solo `lib/store.js` escribe en disco; solo `lib/ytdlp.js` lanza procesos.
+- **Permisos graduales**: `allowOutsideVoice` (p. ej. `/help`) y `djOnly` (comandos fuertes) se declaran en cada comando.
 
 ## 💾 Persistencia
 
@@ -243,17 +251,16 @@ Hay más casos, con su causa y solución, en [`vault/06 - Operaciones/Solución 
 
 El proyecto está **en desarrollo activo**. Lo que se ha comprobado con uso real es la reproducción básica; el resto de funciones están cubiertas por tests unitarios y están pendientes de una prueba completa en Discord. Limitaciones que conviene conocer:
 
-- **Rol de DJ**: `/settings dj` guarda el rol, pero todavía no restringe ningún comando.
-- **`/queue` con colas muy largas** puede superar el límite de 2000 caracteres de Discord (paginación prevista).
-- **Una cola restaurada sin reproducir** (canal vacío al arrancar) queda inerte hasta usar `/stop`.
 - Una URL con `list=` se trata siempre como playlist, incluidas las mixes automáticas de YouTube.
+- En los slash commands no se comprueba estar en el **mismo** canal de voz que el bot (los botones sí lo comprueban).
+- `/playnext` no ofrece selector de resultados (reproduce el primero); el selector es de `/play`.
 - Fuente única: **YouTube**. Pensado para uno o pocos servidores y una sola instancia.
 
 La lista completa y priorizada está en [`vault/08 - Proyecto/Deuda técnica.md`](vault/08%20-%20Proyecto/Deuda%20t%C3%A9cnica.md).
 
 ## 🧭 Hoja de ruta
 
-Orden acordado: **experiencia de usuario** (selector de resultados en `/play`, `/queue` paginado, rol DJ real, carátulas, voto para saltar, `/status`) → **filtros de audio y `/seek`** → **despliegue** (Docker/PM2) → **extras** (i18n, letras, más fuentes). Detalle en [`vault/08 - Proyecto/Roadmap.md`](vault/08%20-%20Proyecto/Roadmap.md).
+Hecho: **experiencia de usuario** ✅ (selector de resultados en `/play`, `/queue` paginado, rol DJ real, carátulas, voto para saltar, `/status`, `/help`). Orden acordado para lo que falta: **filtros de audio y `/seek`** → **despliegue** (Docker/PM2) → **extras** (i18n, letras, más fuentes). Detalle en [`vault/08 - Proyecto/Roadmap.md`](vault/08%20-%20Proyecto/Roadmap.md).
 
 ## 📚 Documentación del proyecto
 

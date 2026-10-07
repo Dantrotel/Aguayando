@@ -1,12 +1,16 @@
-const { SlashCommandBuilder, MessageFlags } = require('discord.js');
+const { SlashCommandBuilder, MessageFlags, StringSelectMenuBuilder, ActionRowBuilder } = require('discord.js');
 const ytdlp = require('../lib/ytdlp');
 const { getQueue, enqueue, ensurePlaying } = require('../lib/player');
+const { formatDuration } = require('../lib/format');
 const { settings } = require('../config');
 
 // Máximo de pistas que se encolan desde una playlist (seguridad).
 const PLAYLIST_LIMIT = 50;
 // Cooldown por usuario para evitar spam (ms).
 const lastPlay = new Map();
+// Resultados ofrecidos en un selector, por `${guildId}:${userId}` → { songs, expiresAt }.
+const pendingSelects = new Map();
+const SELECT_TTL_MS = 5 * 60 * 1000;
 
 function onCooldown(userId) {
   if (settings.playCooldownMs <= 0) return false;
@@ -14,6 +18,36 @@ function onCooldown(userId) {
   if (Date.now() - last < settings.playCooldownMs) return true;
   lastPlay.set(userId, Date.now());
   return false;
+}
+
+// Encola una canción ya resuelta y devuelve el mensaje de respuesta.
+function tryEnqueue(interaction, song) {
+  const guildId = interaction.guildId;
+  const channel = interaction.member.voice.channel;
+  const queue = getQueue(guildId);
+  const wasIdle = !queue.current;
+  song.requestedBy = interaction.user.id;
+
+  const res = enqueue(guildId, song);
+  if (!res.ok) {
+    if (res.reason === 'queue-full') {
+      return { content: `❌ La cola está llena (máximo ${settings.maxQueueSize}).`, ephemeral: true };
+    }
+    if (res.reason === 'too-long') {
+      return { content: '❌ Esa canción supera la duración máxima permitida.', ephemeral: true };
+    }
+    return { content: '❌ No se pudo agregar la canción.', ephemeral: true };
+  }
+
+  // ensurePlaying también reanuda una cola restaurada que quedó detenida
+  // (player idle con `current` puesto); no depende de `wasIdle`.
+  ensurePlaying(guildId, channel);
+  return {
+    content: wasIdle
+      ? `🎶 Reproduciendo: **${song.title}**`
+      : `✅ Agregada a la cola: **${song.title}** (posición ${res.position})`,
+    ephemeral: false,
+  };
 }
 
 module.exports = {
@@ -43,8 +77,6 @@ module.exports = {
     const query = interaction.options.getString('cancion');
     const guildId = interaction.guildId;
     const channel = interaction.member.voice.channel;
-    const queue = getQueue(guildId);
-    const wasIdle = !queue.current;
 
     // Playlist: encolar varias canciones.
     if (ytdlp.isPlaylistUrl(query)) {
@@ -76,7 +108,34 @@ module.exports = {
       return interaction.editReply(`📃 Playlist encolada: **${added}** canciones${extra}.`);
     }
 
-    // Canción individual.
+    // Búsqueda por texto: ofrecer un selector con los mejores resultados.
+    if (!ytdlp.isUrl(query)) {
+      const results = await ytdlp.search(query, 5);
+      if (results.length === 0) return interaction.editReply('❌ No encontré resultados para esa búsqueda.');
+      if (results.length === 1) return interaction.editReply(tryEnqueue(interaction, results[0]).content);
+
+      const key = `${guildId}:${interaction.user.id}`;
+      pendingSelects.set(key, { songs: results, expiresAt: Date.now() + SELECT_TTL_MS });
+      setTimeout(() => pendingSelects.delete(key), SELECT_TTL_MS).unref?.();
+
+      const select = new StringSelectMenuBuilder()
+        .setCustomId(`play:select:${interaction.user.id}`)
+        .setPlaceholder('Elige una canción…')
+        .addOptions(
+          results.map((song, i) => ({
+            label: `${i + 1}. ${song.title}`.slice(0, 100),
+            description: (formatDuration(song.duration) ?? 'duración desconocida').slice(0, 100),
+            value: String(i),
+          })),
+        );
+
+      return interaction.editReply({
+        content: `🔎 Elige una canción para **${query}**:`,
+        components: [new ActionRowBuilder().addComponents(select)],
+      });
+    }
+
+    // Canción individual por URL: se reproduce directamente (sin selector).
     let song;
     try {
       song = await ytdlp.resolve(query);
@@ -84,24 +143,38 @@ module.exports = {
       return interaction.editReply('❌ Error al buscar la canción.');
     }
     if (!song) return interaction.editReply('❌ No encontré resultados para esa búsqueda.');
+    return interaction.editReply(tryEnqueue(interaction, song).content);
+  },
 
-    song.requestedBy = interaction.user.id;
-    const res = enqueue(guildId, song);
+  // Opción elegida en el selector (prefijo "play:").
+  async handleSelect(interaction) {
+    const userId = interaction.customId.split(':')[2]; // "play:select:<userId>"
+    const guildId = interaction.guildId;
 
-    if (!res.ok) {
-      if (res.reason === 'queue-full')
-        return interaction.editReply(`❌ La cola está llena (máximo ${settings.maxQueueSize}).`);
-      if (res.reason === 'too-long')
-        return interaction.editReply('❌ Esa canción supera la duración máxima permitida.');
-      return interaction.editReply('❌ No se pudo agregar la canción.');
+    if (interaction.user.id !== userId) {
+      return interaction.reply({ content: '❌ Solo quien usó /play puede elegir.', flags: MessageFlags.Ephemeral });
     }
 
-    // ensurePlaying también reanuda una cola restaurada que quedó detenida
-    // (player idle con `current` puesto); no depende de `wasIdle`.
-    ensurePlaying(guildId, channel);
-    if (wasIdle) {
-      return interaction.editReply(`🎶 Reproduciendo: **${song.title}**`);
+    const key = `${guildId}:${userId}`;
+    const entry = pendingSelects.get(key);
+    pendingSelects.delete(key);
+    if (!entry || Date.now() > entry.expiresAt) {
+      return interaction.reply({
+        content: '⏳ El selector caducó; usa /play otra vez.',
+        flags: MessageFlags.Ephemeral,
+      });
     }
-    return interaction.editReply(`✅ Agregada a la cola: **${song.title}** (posición ${res.position})`);
+
+    const song = entry.songs[Number.parseInt(interaction.values[0], 10)];
+    if (!song) {
+      return interaction.reply({ content: '❌ Opción no válida.', flags: MessageFlags.Ephemeral });
+    }
+    if (!interaction.member?.voice?.channel) {
+      return interaction.reply({ content: '❌ Debes estar en un canal de voz.', flags: MessageFlags.Ephemeral });
+    }
+
+    const result = tryEnqueue(interaction, song);
+    // El mensaje del selector se sustituye por la confirmación.
+    return interaction.update({ content: result.content, embeds: [], components: [] });
   },
 };

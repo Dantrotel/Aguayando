@@ -20,6 +20,7 @@ Cada servidor tiene un objeto `queue` en el `Map` `queues` (clave: `guildId`), c
 | `prefetch` | `{ song, opened } \| null` | Siguiente pista ya abierta |
 | `loading` | `song \| null` | Pista que se está preparando |
 | `skipFlag` | `boolean` | Se pidió saltar (evita repetir en modo pista y descarta cargas) |
+| `skipVotes` | `Set<userId>` | Quien ha votado saltar la actual; vacío si no hay mayoría pendiente |
 | `loop` | `'off' \| 'track' \| 'queue'` | Modo de repetición |
 | `volume` | `number` (0–2) | Volumen (1 = 100 %) |
 | `autoplay` | `boolean` | Radio infinita activa |
@@ -34,9 +35,9 @@ Campos que se crean **dinámicamente** (no están en el literal inicial): `failS
 
 ## Una canción (`song`)
 ```js
-{ title, url, duration /* s o null */, requestedBy /* userId o null */ }
+{ title, url, duration /* s o null */, thumbnail /* URL de carátula o null */, requestedBy /* userId o null */ }
 ```
-`requestedBy` es `null` en las canciones que añade el autoplay.
+`requestedBy` es `null` en las canciones que añade el autoplay. `thumbnail` se captura en `resolve`/`search` y lo usan el panel y `/nowplaying` (si no hay, no se añade carátula).
 
 ## Posiciones (1-based sobre la lista completa)
 `getList(queue)` devuelve `[current, ...songs]`. Los comandos que reciben una **posición** (`/remove`, `/skipto`) la interpretan sobre esa lista: la posición 1 es la actual.

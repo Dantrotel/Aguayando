@@ -5,6 +5,7 @@ const LABELS = { off: '➡️ Desactivado', track: '🔂 Repetir pista', queue: 
 
 module.exports = {
   category: 'Cola',
+  djOnly: true, // con rol de DJ configurado y 2+ oyentes, solo DJ
   data: new SlashCommandBuilder()
     .setName('loop')
     .setDescription('Configura la repetición')

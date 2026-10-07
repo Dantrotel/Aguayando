@@ -18,8 +18,8 @@ flowchart TD
     EIC[events/interactionCreate.js]
   end
 
-  subgraph Comandos["commands/*.js (20)"]
-    CMD[play · skip · queue · volume · playlist · settings ...]
+  subgraph Comandos["commands/*.js (21)"]
+    CMD[play · skip · queue · volume · status · settings ...]
   end
 
   subgraph Núcleo["lib/"]
@@ -28,6 +28,7 @@ flowchart TD
     UI[ui.js]
     ST[store.js]
     LB[library.js]
+    DJ[dj.js]
     CM[commands.js]
     FM[format.js]
     LG[logger.js]
@@ -47,10 +48,13 @@ flowchart TD
   DEP --> CM
   EIC --> CMD
   EIC --> UI
+  EIC --> DJ
   CMD --> PL
   CMD --> YT
   CMD --> LB
+  UI --> DJ
   UI --> PL
+  PL --> DJ
   PL --> YT
   PL --> ST
   LB --> ST
@@ -70,9 +74,10 @@ flowchart TD
 | [[lib - ytdlp]] | Todo lo que toca yt-dlp/FFmpeg: resolver, abrir stream, seek, volumen |
 | [[lib - store]] | Persistencia JSON atómica con debounce |
 | [[lib - library]] | Playlists y favoritos por usuario |
+| [[lib - dj]] | Rol de DJ: decide quién puede usar comandos fuertes |
 | [[lib - ui]] | Panel de control (embed + botones) |
 | [[lib - commands]] | Carga dinámica de `commands/` |
-| [[events - interactionCreate]] | Enrutado de comandos, botones y autocompletado |
+| [[events - interactionCreate]] | Enrutado de componentes, comandos y autocompletado |
 | [[lib - format]] / [[lib - logger]] | Utilidades |
 | [[deploy-commands]] | Registro de slash commands |
 
@@ -80,7 +85,7 @@ flowchart TD
 1. **`lib/player.js` no importa `lib/ui.js`.** Evita una dependencia circular: el player avisa mediante un callback (`setQueueUpdateHandler`) que `index.js` conecta con `scheduleRender`. Ver [[Panel de control]].
 2. **Todo acceso a yt-dlp/FFmpeg pasa por `lib/ytdlp.js`.** Los comandos nunca lanzan procesos.
 3. **Todo acceso a disco pasa por `lib/store.js`.** Nadie más escribe en `.data/`.
-4. **Los comandos son declarativos**: exportan `data` + `execute` (+ opcionalmente `autocomplete` y `requiresQueue`). Ver [[lib - commands]].
+4. **Los comandos son declarativos**: exportan `category` + `data` + `execute` (y opcionalmente `autocomplete`, `requiresQueue`, `djOnly`, `allowOutsideVoice`, `handleButton`/`handleSelect`). Ver [[lib - commands]].
 
 ## Dónde empezar a leer el código
 1. [[index]] → cómo arranca todo.

@@ -6,19 +6,20 @@ updated: 2026-10-07
 
 # Referencia de comandos
 
-20 slash commands. Cada uno es un archivo en `commands/` ([[lib - commands]]).
+21 slash commands. Cada uno es un archivo en `commands/` ([[lib - commands]]).
 
 > [!info] Reglas que aplican a todos
-> - El usuario debe estar **en un canal de voz** (comprobado en [[events - interactionCreate]]), incluso para `/queue`, `/history` o `/settings`. **Excepción:** `/help`, marcado con `allowOutsideVoice`.
+> - El usuario debe estar **en un canal de voz** (comprobado en [[events - interactionCreate]]), incluso para `/queue`, `/history` o `/settings`. **Excepción:** `/help` y `/status` (`allowOutsideVoice`).
 > - 🔒 *requiresQueue*: exige que haya una pista en curso; si no, responde «❌ No hay nada reproduciéndose».
+> - ⚖️ *djOnly*: con rol de DJ configurado y 2+ oyentes, solo DJ/moderador (`stop`, `skip`, `volume`, `clear`, `loop`) → [[lib - dj]].
 > - Los avisos de error son **efímeros** (solo los ve quien ejecutó el comando).
 
 ## Reproducción → [[Comandos de reproducción]]
 | Comando | Opciones | 🔒 | Resumen |
 |---|---|---|---|
-| `/play` | `cancion` (autocompletado) | — | Reproduce o encola una canción o playlist |
+| `/play` | `cancion` (autocompletado) | — | Busca y **abre un selector** con los mejores resultados; las URLs van directas |
 | `/playnext` | `cancion` (autocompletado) | — | Inserta justo después de la actual |
-| `/skip` | — | ✔ | Salta la actual |
+| `/skip` | — | ✔ | Salta la actual (con 3+ oyentes: voto de mayoría) |
 | `/skipto` | `posicion` | ✔ | Salta a una posición (1 = reinicia la actual) |
 | `/pause` | — | ✔ | Pausa |
 | `/resume` | — | ✔ | Reanuda |
@@ -27,8 +28,8 @@ updated: 2026-10-07
 ## Cola → [[Comandos de cola]]
 | Comando | Opciones | 🔒 | Resumen |
 |---|---|---|---|
-| `/queue` | — | — | Muestra la cola |
-| `/nowplaying` | — | ✔ | Embed de la pista actual |
+| `/queue` | — | — | Muestra la cola **paginada** (10 por página, botones ⬅️➡️) |
+| `/nowplaying` | — | ✔ | Embed de la pista actual (carátula + mención) |
 | `/remove` | `posicion` | ✔ | Quita una canción |
 | `/clear` | — | ✔ | Vacía la espera (deja la actual) |
 | `/shuffle` | — | ✔ | Mezcla la espera |
@@ -59,6 +60,7 @@ updated: 2026-10-07
 | Comando | Resumen |
 |---|---|
 | `/help` | Embed con **todos** los comandos agrupados por categoría. Se construye desde los comandos cargados, así que refleja los nuevos comandos solo. **No** requiere canal de voz (`allowOutsideVoice`) |
+| `/status` | Latencia de API, uptime, servidores, canciones en cola, versión del bot/Node/yt-dlp. **No** requiere canal de voz |
 
 ## Añadir un comando nuevo
 Receta en [[lib - commands]] y [[Guía de desarrollo]]. No olvides `npm run deploy` ([[deploy-commands]]).

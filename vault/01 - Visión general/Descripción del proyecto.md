@@ -16,8 +16,10 @@ Bot de **música para Discord** escrito en Node.js. Reproduce audio de YouTube e
 - **Robusto**: reintentos ante 403, reconexión de voz, candado de instancia única, apagado ordenado.
 
 ## Qué puede hacer el usuario final
-- Pedir canciones por nombre o URL, con autocompletado y soporte de playlists de YouTube.
-- Controlar la cola (saltar, mezclar, quitar, repetir, volumen) por comandos o botones.
+- Pedir canciones por nombre o URL, con autocompletado y soporte de playlists de YouTube; al buscar, **elige entre los mejores resultados** en un menú.
+- Controlar la cola (saltar, mezclar, quitar, repetir, volumen) por comandos o botones, con `/queue` **paginado**.
+- Ver carátulas y la **mención** de quien pidió cada canción; consultar el estado del bot con `/status`.
+- Convivir: **rol DJ** opcional (con 2+ oyentes, los comandos fuertes son de DJ) y **voto-skip** con mayoría.
 - Guardar playlists y favoritos propios.
 - Activar una radio infinita ([[ADR-006 Autoplay opt-in]]).
 - Reiniciar el bot y que la música continúe donde estaba ([[Persistencia y reanudación]]).

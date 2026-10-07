@@ -29,10 +29,11 @@ Bot de música de Discord en Node.js (discord.js v14 + @discordjs/voice) que usa
 - `lib/player.js` — estado por servidor en un `Map` (`queues`): cola `current` + `songs`, voz, loop, volumen, historial, **prefetch**, **autoplay**, persistencia, `restoreQueues()` y el mecanismo **`restart`** (reabrir la misma pista en su posición).
 - `lib/ui.js` — panel de botones; el player lo notifica por callback (`setQueueUpdateHandler`), no lo importa.
 - `lib/ytdlp.js` — **todo** lo de yt-dlp/FFmpeg: `resolve`, `resolvePlaylist`, `resolveRelated`, `autocomplete`, `openStream`, `resourceFromOpened` (volumen + seek), `ffmpegArgs`.
-- `lib/commands.js` — cargador dinámico de `commands/*.js` (contrato: `data` + `execute`, opcional `autocomplete` y `requiresQueue`).
-- `events/interactionCreate.js` — botones → autocompletado → slash commands; exige canal de voz a todos los comandos salvo `/help` (`allowOutsideVoice`).
+- `lib/commands.js` — cargador dinámico de `commands/*.js` (contrato: `category` + `data` + `execute`; opcional `autocomplete`, `requiresQueue`, `djOnly`, `allowOutsideVoice`, `handleButton`/`handleSelect`).
+- `lib/dj.js` — rol de DJ: `checkDj` solo restringe si hay `djRoleId` configurado **y** 2+ oyentes humanos (`countListeners`).
+- `events/interactionCreate.js` — componentes por prefijo (`music:` → `lib/ui`; si no, nombre de comando → su `handleButton`/`handleSelect`), luego autocompletado y slash commands; exige canal de voz a todos salvo `allowOutsideVoice`, y aplica `djOnly`.
 - `test/*.test.js` — tests unitarios; aíslan `DATA_DIR` temporal y fijan `PREFETCH=false`, `AUTO_RESUME=false`.
-- `.github/workflows/ci.yml` — lint + format + tests en Node 22 (nunca ejecutado: no es repo git).
+- `.github/workflows/ci.yml` — lint + format + tests en Node 22 (repo git local sin remoto: el CI aún no se ha ejecutado).
 
 ## Gotchas
 - **DAVE (E2EE de voz) obligatorio desde marzo 2026**: `@discordjs/voice` >= 0.19 (Node >= 22.12) + `@snazzah/davey`. No bajar de 0.19.
@@ -47,8 +48,10 @@ Bot de música de Discord en Node.js (discord.js v14 + @discordjs/voice) que usa
 - Posición real = `positionBaseMs + player.state.playbackDuration` (`currentPositionMs`); `playbackDuration` solo parte de 0 tras un seek.
 - Autoplay opt-in (`/autoplay`): `autoQueueRelated()`; no se dispara tras un salto manual (`skipFlag`).
 - Respuestas privadas con `flags: MessageFlags.Ephemeral` (no `ephemeral: true`, deprecado). Los errores de reproducción solo se loguean.
+- Componentes (botones/menús) se enrutan por el prefijo del `customId`: `music:` → `lib/ui`; si no, el prefijo es el nombre de comando y se invoca su `handleButton`/`handleSelect`.
+- Rol DJ = flag `djOnly` en el comando (solo restringe con `djRoleId` + 2+ oyentes, `lib/dj.js`). Voto-skip en `/skip` y en el botón: con <3 oyentes salta directo.
 - Los numéricos de `config.js` usan `parseInt(x) || defecto`: un `0` explícito vale el defecto.
 - `.env`, `node_modules`, `.bot.lock` y `.data/` están en `.gitignore`; no commitear el token ni los datos.
 
 ## Deuda conocida (resumen; detalle en `vault/08 - Proyecto/Deuda técnica.md`)
-rol DJ guardado pero no aplicado · `/queue` sin paginar (>2000 caracteres falla) · botones sin comprobar canal de voz · URL con `list=` siempre es playlist.
+URL con `list=` siempre es playlist · `/playnext` sin selector · slash sin comprobar mismo canal que el bot (botones sí) · `/queue`, `/history`... exigen voz · `parseInt(x) || defecto` hace que un `0` no desactive nada.
