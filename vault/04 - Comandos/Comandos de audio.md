@@ -1,6 +1,6 @@
 ---
 tags: [comandos, audio]
-updated: 2026-10-07
+updated: 2026-10-21
 ---
 
 # Comandos de audio
@@ -29,5 +29,15 @@ Activa o desactiva la **radio infinita**. Se guarda por servidor y viene **apaga
 Con autoplay activo, cuando la cola queda vacía (y el último fin **no** fue un `/skip`), el bot busca relacionadas con la última pista (mix de YouTube) y encola hasta 5, evitando repetir lo del historial y la cola. Detalle en [[lib - player]] (`autoQueueRelated`).
 
 `/settings autoplay` es equivalente ([[Comandos de administración]]).
+
+## `/djmode estado:<on|off>`
+Activa o desactiva la **sesión DJ**: música infinita personalizada (estilo DJ de Spotify pero **sin locución ni comentarios** acordado en [[ADR-013 Modo DJ sin locución]]).
+
+- **Quién alimenta la sesión**: la biblioteca de quien lo activó (favoritos + todas sus playlists) más el historial del servidor. El comando responde con esos números; con biblioteca vacía lo avisa y la sesión se apoya en relacionadas.
+- **Bloques de 6** ([[lib - djmode]]): favoritos + playlists + descubrimiento (`resolveRelated` sobre la actual/historial). Nunca repite lo de la cola, el historial reciente (20) ni lo ya pinchado (`djPicked`, 50 urls).
+- **Relleno proactivo**: cuando quedan **≤ 2** canciones en espera, `djFill()` pide el siguiente bloque (antes de que se agote, sin huecos).
+- **Prioridad**: con el modo DJ activo el **autoplay no interviene** (`onTrackEnd` comprueba `djMode` antes). `off` devuelve el control al autoplay.
+- Se **persiste** como el autoplay (`djMode`/`djUserId` en `guilds.json`) más `djPicked` en `queues.json`: la sesión sobrevive reinicios. `/stop` destruye la cola (y con ella la sesión en curso), pero el modo queda activo para la próxima reproducción.
+- No es `djOnly`: cualquiera puede activarlo.
 
 Relacionados: [[lib - ytdlp]] · [[Estado de la cola]]

@@ -1,6 +1,6 @@
 ---
 tags: [datos, persistencia]
-updated: 2026-10-07
+updated: 2026-10-21
 ---
 
 # Archivos de datos (`.data/`)
@@ -14,6 +14,8 @@ Carpeta configurable con `DATA_DIR` (por defecto `.data/` en la raíz). Está en
     "volume": 1,            // 0..2
     "loop": "off",          // off | track | queue
     "autoplay": false,
+    "djMode": false,        // sesión DJ activa (si se activó)
+    "djUserId": "789",      // biblioteca que alimenta la sesión (si se activó)
     "textChannelId": "123", // canal del panel (o null)
     "djRoleId": "456"       // solo si se configuró con /settings dj
   }
@@ -33,6 +35,9 @@ Escriben: `persistGuild` ([[lib - player]], **fusiona**) y [[Comandos de adminis
     "volume": 1,
     "loop": "off",
     "autoplay": false,
+    "djMode": false,
+    "djUserId": "789",
+    "djPicked": [ "https://youtu.be/…" ], // últimas urls pinchadas por la sesión (máx. 50)
     "savedAt": 1760000000000     // epoch ms; se compara con RESUME_MAX_AGE_H
   }
 }

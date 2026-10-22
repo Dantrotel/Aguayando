@@ -12,7 +12,7 @@ const DJ_ONLY = ['clear', 'loop', 'skip', 'stop', 'volume'];
 // el cargador dinámico y /help funcionen sin importar lo que se añada.
 test('todo comando cumple el contrato: data, execute, nombre único y categoría', () => {
   const files = fs.readdirSync(COMMANDS_DIR).filter((f) => f.endsWith('.js'));
-  assert.ok(files.length >= 21, 'se esperaban al menos 21 comandos');
+  assert.ok(files.length >= 22, 'se esperaban al menos 22 comandos');
 
   const names = new Set();
   for (const file of files) {
