@@ -26,6 +26,18 @@ const settings = {
   autoResume: String(process.env.AUTO_RESUME ?? 'true').toLowerCase() !== 'false',
   // Antigüedad máxima (horas) para reanudar una cola guardada.
   resumeMaxAgeH: Number.parseInt(process.env.RESUME_MAX_AGE_H, 10) || 24,
+  // Transiciones DJ (cruce solapado con emparejamiento de BPM) en el modo DJ.
+  transitions: String(process.env.TRANSITIONS ?? 'true').toLowerCase() !== 'false',
+  // Duración del cruce (ms): la entrada empieza a aparecer antes del final de la salida.
+  transitionFadeMs: Math.min(Math.max(Number.parseInt(process.env.TRANSITION_FADE_MS, 10) || 6000, 1000), 15000),
+  // Antelación (ms) con la que se abre la pista entrante para tener búfer antes del cruce.
+  transitionLeadMs: Math.min(Math.max(Number.parseInt(process.env.TRANSITION_LEAD_MS, 10) || 3000, 500), 10000),
+  // Estilo del cruce: 'auto' (rotación por pista) o fijo: 'crossfade' | 'bass' | 'echo'.
+  transitionStyle: ['auto', 'crossfade', 'bass', 'echo'].includes(process.env.TRANSITION_STYLE)
+    ? process.env.TRANSITION_STYLE
+    : 'auto',
+  // Segundos de audio que se analizan para detectar el BPM (primeros segundos de la pista).
+  bpmDetectSeconds: Math.min(Math.max(Number.parseInt(process.env.BPM_DETECT_SECONDS, 10) || 15, 5), 30),
 };
 
 // Valida que estén las variables de entorno imprescindibles.

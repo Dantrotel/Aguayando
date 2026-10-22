@@ -1,6 +1,6 @@
 ---
 tags: [proyecto, deuda]
-updated: 2026-10-07
+updated: 2026-10-22
 ---
 
 # Deuda técnica y limitaciones conocidas
@@ -13,7 +13,7 @@ Registro **honesto** de lo que no funciona del todo o no está verificado. Resum
 `interactionCreate` exige estar en un canal de voz para todos los comandos salvo `/help` y `/status` (`allowOutsideVoice`). Es una decisión heredada; probablemente solo debería aplicarse a los que afectan a la reproducción (`/queue`, `/history`, `/settings`, `/playlist list`… siguen pidiéndola).
 
 ### 🟠 En slash no se comprueba el mismo canal que el bot
-Los **botones** exigen estar en el canal del bot; los slash commands solo piden estar en *algún* canal de voz. Alguien desde otro canal podría controlar la reproducción (en el voto-skip lo rechaza `registerSkipVote`, pero no en el resto).
+Los **botones** exigen estar en el canal del bot; los slash commands solo piden estar en *algún* canal de voz. Alguien desde otro canal podría controlar la reproducción (en `/skip` sí se comprueba —es el heredado del antiguo voto-skip—, pero no en el resto).
 
 ### 🟠 `/playnext` no ofrece selector
 El selector de resultados es de `/play`; `/playnext` sigue cogiendo el primer resultado de la búsqueda.
@@ -23,6 +23,12 @@ Pegar `…watch?v=X&list=RDX` encola hasta 50 de la mix en vez de solo `X`. Habr
 
 ### 🟠 Los `0` explícitos no desactivan nada
 `PLAY_COOLDOWN_MS=0` vale 3000 y `RESUME_MAX_AGE_H=0` vale 24 (`parseInt(x) || defecto`). La rama `playCooldownMs <= 0` de `play.js` es inalcanzable. Usar `Number.isFinite` en vez de `||`. → [[Variables de entorno]]
+
+### 🟠 Los cruces de DJ solo se han probado con tests
+`/djmode` y los cruces (BPM, `atempo`, cancelaciones) funcionan con mocks y streams simulados; **falta la prueba con voz real**: oír el emparejamiento de tempo, comprobar la calidad del `atempo` (cambia el tono) y vigilar la CPU con yt-dlp + FFmpeg + mezclado a la vez → [[ADR-014 Transiciones cruzadas con emparejamiento de BPM]].
+
+### 🟡 Los cruces no se ajustan por servidor
+Todo es global por `.env` (`TRANSITIONS`, `TRANSITION_FADE_MS`, `TRANSITION_LEAD_MS`, `TRANSITION_STYLE`, `BPM_DETECT_SECONDS`). Un `/settings djmode fade/estilo` por servidor es la mejora prevista.
 
 ### 🟡 `autoQueueRelated` no programa la desconexión si `seed === autoSeed`
 En ese caso retorna sin pasar por el camino de inactividad; el bot podría quedarse conectado sin nada que reproducir. Caso raro (mismo origen dos veces seguidas).
@@ -34,7 +40,7 @@ En ese caso retorna sin pasar por el camino de inactividad; el bot podría queda
 - `buildResource` está exportado pero ya no se usa (código muerto).
 - El panel no se redibuja tras un reinicio hasta el siguiente comando o evento.
 - `loop: queue` combinado con autoplay no está probado.
-- Los `execute` de la mayoría de comandos no tienen tests (sí los de `/queue` y `/play`); el selector, el rol DJ y el voto-skip **solo** están probados con mocks.
+- Los `execute` de la mayoría de comandos no tienen tests (sí los de `/queue`, `/play` y `/skip`); el selector, el rol DJ y `/skip` **solo** están probados con mocks.
 - **El CI no se ha ejecutado nunca**: hay repo git local (commit `9c27103`) pero sin remoto → [[Calidad y CI]].
 
 ## Verificado en vivo vs solo en tests
@@ -46,7 +52,8 @@ En ese caso retorna sin pasar por el camino de inactividad; el bot podría queda
 | Seek con FFmpeg (el player llegó a `playing`) | Reanudación tras reinicio, apagado con Ctrl+C |
 | `git init` + primer commit (sin remoto, CI sin ejecutar) | Autoplay con voz, prefetch con voz, `/volume` corregido |
 | | Cola inerte restaurada (arranque, skip/remove, canal conservado) |
-| | Fase D entera: selector de `/play`, `/queue` paginado, rol DJ, voto-skip, `/status`, carátulas |
+| | Fase D entera: selector de `/play`, `/queue` paginado, rol DJ, `/skip`, `/status`, carátulas |
+| | Modo DJ (`/djmode`) y **cruces con BPM** (mezclador, atempo, cancelaciones) — con `ytdlp` simulado |
 
 ## Cerrados con la Fase D (2026-10-07)
 `/queue` con colas largas (ahora paginado) · botones sin comprobar canal de voz · rol DJ guardado pero sin aplicar (ahora `djOnly` + `lib/dj.js`) · pie del embed con ID crudo (ahora mención en un campo). Detalle en [[Historial de fases]].

@@ -1,7 +1,7 @@
 ---
 tags: [modulo, nucleo]
 file: lib/ytdlp.js
-updated: 2026-10-07
+updated: 2026-10-22
 ---
 
 # `lib/ytdlp.js`
@@ -9,7 +9,7 @@ updated: 2026-10-07
 **Único punto de contacto con `yt-dlp` y FFmpeg.** Ningún otro módulo lanza esos procesos → [[ADR-001 yt-dlp como backend]].
 
 ## Exporta
-`isUrl`, `isPlaylistUrl`, `resolve`, `search`, `version`, `resolvePlaylist`, `resolveRelated`, `videoId`, `autocomplete`, `openStream`, `resourceFromOpened`, `buildResource`, `closeOpened`, `ffmpegArgs`.
+`isUrl`, `isPlaylistUrl`, `resolve`, `search`, `version`, `resolvePlaylist`, `resolveRelated`, `videoId`, `autocomplete`, `openStream`, `resourceFromOpened`, `buildResource`, `closeOpened`, `ffmpegArgs`, `pcmFromOpened`, `pcmSnippet`.
 
 ## Metadatos (sin descargar)
 Todas usan `runYtDlp` (timeout 30 s, buffer 4 MB) y los argumentos comunes de cookies/proxy (`baseArgs`). Las que devuelven una canción imprimen `SONG_PRINT` = `título \t duración \t URL \t carátula`.
@@ -42,12 +42,19 @@ Lanza `yt-dlp -o - -f bestaudio --no-playlist <url>` y espera los primeros bytes
 
 → [[ADR-002 Opus directo sin FFmpeg]].
 
-### `ffmpegArgs(volume, seekMs)` (función pura)
+### `ffmpegArgs(volume, seekMs, filter)` (función pura)
 ```
-[-ss <s>]  -i pipe:0  -loglevel error  [-af volume=<v>]  -f s16le -ar 48000 -ac 2  pipe:1
+[-ss <s>]  -i pipe:0  -loglevel error  [-af <filtro>[,volume=<v>]]  -f s16le -ar 48000 -ac 2  pipe:1
 ```
 - `-ss` va **antes** de `-i` (seek de entrada: más rápido y preciso).
+- `filter` (opcional) se antepone a `volume` en un mismo `-af` → la cadena `atempo` de los cruces ([[lib - filters]]).
 - **Nunca** `-analyzeduration 0` (causaba fallos intermitentes).
+
+### `pcmFromOpened(opened, { volume, seekMs, filter })` — para el mezclador
+Como `resourceFromOpened`, pero devuelve el **PCM crudo**: `{ proc, stream, procs }` con `stream` = stdout de FFmpeg (s16le 48 kHz estéreo, con ganancia/seek/filtro aplicados). La salida no nace un `AudioResource`: la ingiere [[lib - transition]] en el mezclador de los cruces → [[ADR-014 Transiciones cruzadas con emparejamiento de BPM]].
+
+### `pcmSnippet(url, seconds, attempts = 2)` / `tryPcmSnippet`
+Recorta de una URL los primeros `seconds` de audio ya convertidos a **s16le mono 48 kHz** para analizar el BPM (lo usa [[lib - bpm]]). Reintenta `attempts` veces; `tryPcmSnippet` envuelve errores y devuelve `null`.
 
 ### Otros
 - `closeOpened(opened)` — mata el proceso de un stream que no se usará.

@@ -1,11 +1,11 @@
 ---
 tags: [proyecto, historial]
-updated: 2026-10-07
+updated: 2026-10-22
 ---
 
 # Historial de fases
 
-Cronología de lo construido. Todo ocurrió entre el 2026-10-06 y el 2026-10-07. Detalle de la jornada en [[2026-10-07 Sesión inicial]].
+Cronología de lo construido. La Fase inicial ocurrió entre el 2026-10-06 y el 2026-10-07 (detalle en [[2026-10-07 Sesión inicial]]); los cambios hechos después están en **Cambios posteriores** (al final).
 
 ## Punto de partida
 Bot mínimo con 6 comandos (`play`, `skip`, `pause`, `resume`, `stop`, `queue`), `@distube/ytdl-core` + `yt-search` para metadatos y `yt-dlp` para el stream, y todo el código en `index.js` y `player.js`.
@@ -50,11 +50,11 @@ De 19 a **21 comandos** y de 49 a **71 tests**. Todo con test de regresión:
 | `/queue` paginado | Embed de 10 por página + botones `queue:<n>`; el comando exporta `handleButton` → [[ADR-010 Componentes por prefijo]] |
 | Rol DJ aplicado | `lib/dj.js` (`checkDj`, `countListeners`), flag `djOnly` en 5 comandos, también en el panel → [[ADR-011 Rol DJ y voto-skip]] |
 | Botones con permisos | Comprueban canal de voz **y** canal del bot antes de actuar |
-| Voto-skip | `registerSkipVote`: mayoría con 3+ oyentes, votos efímeros caducan al cambiar de pista |
+| Voto-skip | `registerSkipVote`: mayoría con 3+ oyentes, votos efímeros caducan al cambiar de pista → **retirado el 2026-10-10**, ver [[ADR-012 Salto directo sin votación]] |
 | Carátulas y mención | `thumbnail` en el embed del panel y `/nowplaying`; «Pedida por» pasa de pie con ID a campo con `<@id>` |
 | Repo git | `git init` + primer commit `9c27103` (`.env`, `.data/`, `node_modules/` fuera) |
 
-Tests nuevos: `commands`, `queue`, `play`, `dj`, `skipvote`.
+Tests nuevos: `commands`, `queue`, `play`, `dj`, `skipvote` (hoy `skip.test.js`).
 
 ## Cierre de la jornada: documentación y correcciones
 Al documentar el código aparecieron fallos que los tests anteriores no cubrían. Se corrigieron con test de regresión cada uno (→ **42 tests**):
@@ -87,5 +87,28 @@ Nuevo comando (20 en total): embed con todos los comandos agrupados por categor�
 | `/help` | 20 | 49 |
 | **Fase D** | **21** | **71** |
 | Detalle en `/help` | 21 | **78** |
+| Salto directo (2026-10-10) | 21 | **77** |
+| **Modo DJ (2026-10-21)** | **22** | **91** |
+| **Transiciones DJ (2026-10-22)** | 22 | **119** |
+
+## Cambios posteriores
+### 2026-10-10 — El salto deja de ser por votación
+A petición del usuario, `/skip` y el botón ⏭️ saltan **directo**: se eliminan `registerSkipVote` y `queue.skipVotes`, y `test/skipvote.test.js` pasa a `test/skip.test.js` (−4 tests, +3). Se conserva la comprobación de canal en `/skip`. → [[ADR-012 Salto directo sin votación]]
+
+### 2026-10-21 — El modo DJ
+A petición del usuario («algo parecido al DJ de Spotify»): nuevo **`/djmode`** —sesión infinita personalizada desde favoritos/playlists/historial + relacionadas de yt-dlp, en bloques de 6, con relleno proactivo y precedencia sobre el autoplay— y nuevo módulo `lib/djmode.js` (curación pura). **Sin locución ni comentarios** (el usuario descartó TTS y embeds) y con el nombre `/djmode` para no chocar con el rol DJ. +1 comando, +14 tests (`test/djmode.test.js`). → [[ADR-013 Modo DJ sin locución]] · [[lib - djmode]]
+
+### 2026-10-22 — Cruces de DJ con BPM empatado
+Siguiente fase acordada con el usuario: **transiciones solapadas** («2A») en las que la entrante se **empareja en BPM** con la saliente («el bot debe empatarlas primero»). Los mashups/mezclas se descartaron («olvídalos por ahora»). Sin comando nuevo (todo por `.env`) → no hizo falta `npm run deploy`.
+| Pieza | Detalle |
+|---|---|
+| Mezclador | `lib/transition.js` → `PcmMix`: la saliente **nunca se interrumpe** (F4'); cruces `crossfade`, `bass` y `echo` medidos por frames |
+| Tempo | `tempoPlan` + `atempoChain` (recorte 0.75–1.33) aplicado **solo a la entrante**; sin BPM fiable → corte seco |
+| BPM | `lib/bpm.js`: FFT propia + autocorrelación, registro `[90, 180)`, caché por URL, 2 análisis en paralelo, snippet por `ytdlp.pcmSnippet` |
+| DSP | `lib/filters.js`: ganancias *equal-power*, biquad LP, cola de eco, cadenas `atempo` |
+| Ciclo | `armTransition` → `spawnIncoming` → `beginMixFade` → `finishTransition`; cancelación en `/skip`, `/stop`, volumen, `loop=track`, `playnext`… y desactivar `/djmode` |
+| Config | `TRANSITIONS`, `TRANSITION_FADE_MS`, `TRANSITION_LEAD_MS`, `TRANSITION_STYLE`, `BPM_DETECT_SECONDS` |
+
+Tests: `test/filters.test.js`, `test/bpm.test.js`, `test/transition.test.js` (+28 → **119**); `test/djmode.test.js` fija `TRANSITIONS=false`. Pendiente de prueba en vivo (voz real). → [[ADR-014 Transiciones cruzadas con emparejamiento de BPM]]
 
 Siguiente: [[Roadmap]] · Pendiente conocido: [[Deuda técnica]]

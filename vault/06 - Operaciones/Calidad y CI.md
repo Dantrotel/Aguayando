@@ -1,15 +1,15 @@
 ---
 tags: [operaciones, calidad]
-updated: 2026-10-07
+updated: 2026-10-22
 ---
 
 # Calidad y CI
 
 ## Estado actual
-| Comprobación | Resultado (2026-10-07) |
+| Comprobación | Resultado (2026-10-22) |
 |---|---|
-| Tests (`npm test`) | **78** pasan |
-| ESLint (`npm run lint`) | 0 avisos |
+| Tests (`npm test`) | **119** pasan |
+| ESLint (`npm run lint`) | 0 problemas |
 | Prettier (`--check`) | Todo formateado |
 | `node --check` | OK en todos los `.js` |
 
@@ -26,7 +26,11 @@ updated: 2026-10-07
 | `queue.test.js` | Paginación de `/queue` (página 1, botones, límites, fuera de rango, vacío) |
 | `play.test.js` | Selector de `/play`: abre con 2+ resultados, encola la elegida, usuario ajeno, selector caducado, URL directa sin selector |
 | `dj.test.js` | `checkDj`: sin rol, 1 oyente, bloqueo con 2+, DJ y moderador pasan; `countListeners` ignora bots |
-| `skipvote.test.js` | Voto-skip: directo con <3, mayoría con 3+, canal equivocado, caducidad al cambiar de pista |
+| `skip.test.js` | `/skip` salta **directo** (sin votación) con 5 oyentes, canal distinto al del bot y cola sin nada reproduciéndose |
+| `djmode.test.js` | Curación del modo DJ (`pickBlock`: cuotas, dedupe, duración, semilla) e integración (`setDjMode` arranca, relleno proactivo con ≤ 2 en espera, precedencia sobre autoplay, persistencia, `/djmode`) — con `ytdlp` simulado, sin red. Fija `TRANSITIONS=false` para probar el camino normal |
+| `filters.test.js` | DSP de los cruces: `clampTempo`/`atempoChain` (encadenado), `equalPower`/`linearGain`, coeficientes del biquad, `LowpassStereo` y `EchoTail` |
+| `bpm.test.js` | Detección de BPM con señales sintéticas (frecuencias conocidas y ruido no fiable), `snap` de octava, caché por URL y límite de concurrencia |
+| `transition.test.js` | Decisiones puras (`plan`, `tempoPlan`, `styleFor`…), unidades del mezclador `PcmMix` (transparente, cruce *equal-power*, avería de la entrante con recuperación, `destroy`) e integración con el player: cruce completo con `atempo` en la entrante, cancelación con `/skip` y corte seco sin BPM — streams simulados, timers acortados |
 
 Runner nativo `node:test` (sin dependencias). Técnicas en [[Guía de desarrollo]].
 
@@ -49,6 +53,6 @@ En cada *push* a `main`/`master` y en *pull requests*:
 > Ya hay **repositorio git local** (primer commit `9c27103`, 2026-10-07) pero **sin remoto**, así que el workflow sigue sin ejecutarse: al subirlo a GitHub, comprueba la primera ejecución. Originalmente usaba Node 20, incompatible con `@discordjs/voice` (exige ≥ 22.12); se corrigió el 2026-10-07 y se añadió `engines` a `package.json`.
 
 ## Lo que falta
-Cobertura de código, tests de integración con voz, y pruebas de los `execute` restantes (hoy los cubren `queue.test.js` y `play.test.js`; el resto, no). Ver [[Roadmap]] (Fase F).
+Cobertura de código, tests de integración con voz, y pruebas de los `execute` restantes (hoy los cubren `queue.test.js`, `play.test.js` y `skip.test.js`; el resto, no). Ver [[Roadmap]] (Fase F).
 
 Ver: [[Guía de desarrollo]] · [[Deuda técnica]]

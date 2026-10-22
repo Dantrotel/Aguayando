@@ -26,13 +26,17 @@ Bot de música de Discord en Node.js (discord.js v14 + @discordjs/voice) que usa
 - `config.js` — validación de entorno/binarios, **candado de instancia única** (`.bot.lock`) y `settings` (límites, cooldown, prefetch, cookies/proxy, `DATA_DIR`, `AUTO_RESUME`, `RESUME_MAX_AGE_H`).
 - `lib/store.js` — persistencia JSON atómica (temp + rename) con debounce de 1 s y `flushAll`. Datos en `.data/`.
 - `lib/library.js` — playlists y favoritos por usuario (sobre `store`).
-- `lib/player.js` — estado por servidor en un `Map` (`queues`): cola `current` + `songs`, voz, loop, volumen, historial, **prefetch**, **autoplay**, persistencia, `restoreQueues()` y el mecanismo **`restart`** (reabrir la misma pista en su posición).
+- `lib/player.js` — estado por servidor en un `Map` (`queues`): cola `current` + `songs`, voz, loop, volumen, historial, **prefetch**, **autoplay**, **sesión DJ** (`djMode`/`djUserId`/`djPicked` + `djFill()`), **cruces de DJ** (`mixer`/`transition`/`tempoRatio` + `armTransition`/`spawnIncoming`/`finishTransition`/`cancelTransition`/`teardownMix`), persistencia, `restoreQueues()` y el mecanismo **`restart`** (reabrir la misma pista en su posición).
+- `lib/djmode.js` — **curación del modo DJ**: `pickBlock()` (bloque de 6 desde favoritos/playlists, semilla de descubrimiento), `libraryFor()`, `sessionSummary()`, `styleFor()` (estilo de la envolvente); sin red (la red la orquesta `djFill()` del player).
+- `lib/transition.js` — **mezclador de PCM y decisiones de los cruces** (solo djMode): `PcmMix` (fifos, envolvente por frames, eventos `mixdone`/`sourcegone`) + `plan`/`tempoPlan`/`shouldOpen` puros.
+- `lib/bpm.js` — **detector de BPM** (FFT propia + autocorrelación, registro `[90, 180)`) con caché por URL y 2 análisis en paralelo: `get`/`ensure`/`seed`.
+- `lib/filters.js` — **DSP puro de los cruces**: `atempoChain`, `equalPower`, biquad LP (`LowpassStereo`), `EchoTail`.
 - `lib/ui.js` — panel de botones; el player lo notifica por callback (`setQueueUpdateHandler`), no lo importa.
-- `lib/ytdlp.js` — **todo** lo de yt-dlp/FFmpeg: `resolve`, `resolvePlaylist`, `resolveRelated`, `autocomplete`, `openStream`, `resourceFromOpened` (volumen + seek), `ffmpegArgs`.
+- `lib/ytdlp.js` — **todo** lo de yt-dlp/FFmpeg: `resolve`, `resolvePlaylist`, `resolveRelated`, `autocomplete`, `openStream`, `resourceFromOpened` (volumen + seek), `pcmFromOpened` (PCM crudo para el mezclador), `pcmSnippet` (muestra para el BPM), `ffmpegArgs(volume, seekMs, filter)`.
 - `lib/commands.js` — cargador dinámico de `commands/*.js` (contrato: `category` + `data` + `execute`; opcional `autocomplete`, `requiresQueue`, `djOnly`, `allowOutsideVoice`, `examples`, `handleButton`/`handleSelect`).
 - `lib/dj.js` — rol de DJ: `checkDj` solo restringe si hay `djRoleId` configurado **y** 2+ oyentes humanos (`countListeners`).
 - `events/interactionCreate.js` — componentes por prefijo (`music:` → `lib/ui`; si no, nombre de comando → su `handleButton`/`handleSelect`), luego autocompletado y slash commands; exige canal de voz a todos salvo `allowOutsideVoice`, y aplica `djOnly`.
-- `test/*.test.js` — tests unitarios; aíslan `DATA_DIR` temporal y fijan `PREFETCH=false`, `AUTO_RESUME=false`.
+- `test/*.test.js` — tests unitarios; aíslan `DATA_DIR` temporal y fijan `PREFETCH=false`, `AUTO_RESUME=false`; los que no quieren cruces añaden `TRANSITIONS=false`.
 - `.github/workflows/ci.yml` — lint + format + tests en Node 22 (repo git local sin remoto: el CI aún no se ha ejecutado).
 
 ## Gotchas
@@ -49,9 +53,10 @@ Bot de música de Discord en Node.js (discord.js v14 + @discordjs/voice) que usa
 - Autoplay opt-in (`/autoplay`): `autoQueueRelated()`; no se dispara tras un salto manual (`skipFlag`).
 - Respuestas privadas con `flags: MessageFlags.Ephemeral` (no `ephemeral: true`, deprecado). Los errores de reproducción solo se loguean.
 - Componentes (botones/menús) se enrutan por el prefijo del `customId`: `music:` → `lib/ui`; si no, el prefijo es el nombre de comando y se invoca su `handleButton`/`handleSelect`.
-- Rol DJ = flag `djOnly` en el comando (solo restringe con `djRoleId` + 2+ oyentes, `lib/dj.js`). Voto-skip en `/skip` y en el botón: con <3 oyentes salta directo.
+- Rol DJ = flag `djOnly` en el comando (solo restringe con `djRoleId` + 2+ oyentes, `lib/dj.js`). `/skip` y el botón ⏭️ saltan **directo** (sin votación): se retiró el voto-skip.
 - Los numéricos de `config.js` usan `parseInt(x) || defecto`: un `0` explícito vale el defecto.
+- **Cruces de DJ** (solo con `djMode`): sin BPM fiable de las dos pistas **no se arma** (la pista acaba en corte seco); `atempo` se aplica **solo a la entrante** (`tempoPlan`, ratio 0.75–1.33). Cualquier cambio sobre `songs[0]` o la actual (skip, stop, volumen, `loop=track`, playnext, quitar, shuffle, `djmode off`) debe pasar por `cancelTransition()` → la saliente recupera su nivel. En `PcmMix`, leer las fuentes con `read()` **sin tamaño** (con `read(n)` el fifo se queda sin reponer si hay menos bytes) y consumir `mix.out` con bucle de `read()` (el `AudioResource` adjunta `once('readable')`: los eventos `data` no fluyen); retirar la saliente **antes** de emitir `mixdone` (o `queue.procs` arrastra el proc muerto). Config solo por `.env` (`TRANSITIONS`, `TRANSITION_FADE_MS`, `TRANSITION_LEAD_MS`, `TRANSITION_STYLE`, `BPM_DETECT_SECONDS`).
 - `.env`, `node_modules`, `.bot.lock` y `.data/` están en `.gitignore`; no commitear el token ni los datos.
 
 ## Deuda conocida (resumen; detalle en `vault/08 - Proyecto/Deuda técnica.md`)
-URL con `list=` siempre es playlist · `/playnext` sin selector · slash sin comprobar mismo canal que el bot (botones sí) · `/queue`, `/history`... exigen voz · `parseInt(x) || defecto` hace que un `0` no desactive nada.
+URL con `list=` siempre es playlist · `/playnext` sin selector · slash sin comprobar mismo canal que el bot (botones sí, y `/skip` también) · `/queue`, `/history`... exigen voz · `parseInt(x) || defecto` hace que un `0` no desactive nada.

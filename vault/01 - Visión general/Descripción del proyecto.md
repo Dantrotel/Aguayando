@@ -1,12 +1,12 @@
 ---
 tags: [vision]
 aliases: [Qué es]
-updated: 2026-10-07
+updated: 2026-10-21
 ---
 
 # Descripción del proyecto
 
-Bot de **música para Discord** escrito en Node.js. Reproduce audio de YouTube en canales de voz, con cola por servidor, panel de botones, playlists guardadas, favoritos, autoplay y reanudación tras reinicios.
+Bot de **música para Discord** escrito en Node.js. Reproduce audio de YouTube en canales de voz, con cola por servidor, panel de botones, playlists guardadas, favoritos, autoplay, modo DJ y reanudación tras reinicios.
 
 ## Qué lo caracteriza
 - **Extracción con `yt-dlp`**, no con librerías JS de YouTube que se rompen a menudo → [[ADR-001 yt-dlp como backend]].
@@ -19,9 +19,10 @@ Bot de **música para Discord** escrito en Node.js. Reproduce audio de YouTube e
 - Pedir canciones por nombre o URL, con autocompletado y soporte de playlists de YouTube; al buscar, **elige entre los mejores resultados** en un menú.
 - Controlar la cola (saltar, mezclar, quitar, repetir, volumen) por comandos o botones, con `/queue` **paginado**.
 - Ver carátulas y la **mención** de quien pidió cada canción; consultar el estado del bot con `/status`.
-- Convivir: **rol DJ** opcional (con 2+ oyentes, los comandos fuertes son de DJ) y **voto-skip** con mayoría.
+- Convivir: **rol DJ** opcional (con 2+ oyentes, los comandos fuertes son de DJ) y salto **directo** sin votación (se probó un voto-skip y se retiró → [[ADR-012 Salto directo sin votación]]).
 - Guardar playlists y favoritos propios.
 - Activar una radio infinita ([[ADR-006 Autoplay opt-in]]).
+- Poner el **modo DJ** (`/djmode`): una sesión infinita personalizada que mezcla tus favoritos, playlists e historial con descubrimientos de YouTube y mantiene la cola llena sola ([[ADR-013 Modo DJ sin locución]]).
 - Reiniciar el bot y que la música continúe donde estaba ([[Persistencia y reanudación]]).
 
 ## Alcance actual y límites

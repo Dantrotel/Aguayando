@@ -1,7 +1,7 @@
 ---
 tags: [modulo]
 file: config.js
-updated: 2026-10-07
+updated: 2026-10-22
 ---
 
 # `config.js`
@@ -25,6 +25,13 @@ Se leen de variables de entorno al cargar el módulo. Detalle y valores por defe
 | `dataDir` | `DATA_DIR` | `.data` |
 | `autoResume` | `AUTO_RESUME` | true |
 | `resumeMaxAgeH` | `RESUME_MAX_AGE_H` | 24 |
+| `transitions` | `TRANSITIONS` | true |
+| `transitionFadeMs` | `TRANSITION_FADE_MS` | 6000 (recorte 1000–15000) |
+| `transitionLeadMs` | `TRANSITION_LEAD_MS` | 3000 (recorte 500–10000) |
+| `transitionStyle` | `TRANSITION_STYLE` | `auto` (o `crossfade`/`bass`/`echo`; inválido → `auto`) |
+| `bpmDetectSeconds` | `BPM_DETECT_SECONDS` | 15 (recorte 5–30) |
+
+Los cinco últimos son los cruces de DJ ([[ADR-014 Transiciones cruzadas con emparejamiento de BPM]], [[Variables de entorno]]).
 
 > [!warning] Peculiaridad
 > Los numéricos usan `parseInt(env) || defecto`, así que **un `0` explícito vale el defecto**. `PLAY_COOLDOWN_MS=0` y `RESUME_MAX_AGE_H=0` no desactivan nada → [[Deuda técnica]].

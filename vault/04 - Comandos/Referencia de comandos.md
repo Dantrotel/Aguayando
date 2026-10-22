@@ -1,12 +1,12 @@
 ---
 tags: [comandos, referencia]
 aliases: [Comandos]
-updated: 2026-10-07
+updated: 2026-10-21
 ---
 
 # Referencia de comandos
 
-21 slash commands. Cada uno es un archivo en `commands/` ([[lib - commands]]).
+22 slash commands. Cada uno es un archivo en `commands/` ([[lib - commands]]).
 
 > [!info] Reglas que aplican a todos
 > - El usuario debe estar **en un canal de voz** (comprobado en [[events - interactionCreate]]), incluso para `/queue`, `/history` o `/settings`. **Excepción:** `/help` y `/status` (`allowOutsideVoice`).
@@ -19,7 +19,7 @@ updated: 2026-10-07
 |---|---|---|---|
 | `/play` | `cancion` (autocompletado) | — | Busca y **abre un selector** con los mejores resultados; las URLs van directas |
 | `/playnext` | `cancion` (autocompletado) | — | Inserta justo después de la actual |
-| `/skip` | — | ✔ | Salta la actual (con 3+ oyentes: voto de mayoría) |
+| `/skip` | — | ✔ | Salta la actual (directo, sin votación) |
 | `/skipto` | `posicion` | ✔ | Salta a una posición (1 = reinicia la actual) |
 | `/pause` | — | ✔ | Pausa |
 | `/resume` | — | ✔ | Reanuda |
@@ -41,6 +41,7 @@ updated: 2026-10-07
 |---|---|---|---|
 | `/volume` | `nivel` 0–200 | ✔ | Volumen |
 | `/autoplay` | `estado` on/off | — | Radio infinita |
+| `/djmode` | `estado` on/off | — | **Sesión DJ**: música infinita personalizada desde tu biblioteca + relacionadas; manda sobre el autoplay → [[ADR-013 Modo DJ sin locución]] |
 
 ## Biblioteca → [[Comandos de biblioteca]]
 | Comando | Subcomandos | Resumen |

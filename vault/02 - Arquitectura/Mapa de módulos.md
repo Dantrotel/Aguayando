@@ -1,7 +1,7 @@
 ---
 tags: [arquitectura]
 aliases: [Arquitectura, Módulos]
-updated: 2026-10-07
+updated: 2026-10-22
 ---
 
 # Mapa de módulos
@@ -18,7 +18,7 @@ flowchart TD
     EIC[events/interactionCreate.js]
   end
 
-  subgraph Comandos["commands/*.js (21)"]
+  subgraph Comandos["commands/*.js (22)"]
     CMD[play · skip · queue · volume · status · settings ...]
   end
 
@@ -28,7 +28,11 @@ flowchart TD
     UI[ui.js]
     ST[store.js]
     LB[library.js]
+    DJM[djmode.js]
     DJ[dj.js]
+    TR[transition.js]
+    BPM[bpm.js]
+    FL[filters.js]
     CM[commands.js]
     FM[format.js]
     LG[logger.js]
@@ -52,10 +56,17 @@ flowchart TD
   CMD --> PL
   CMD --> YT
   CMD --> LB
+  CMD --> DJM
   UI --> DJ
   UI --> PL
-  PL --> DJ
+  PL --> DJM
   PL --> YT
+  PL --> TR
+  PL --> BPM
+  TR --> FL
+  TR --> YT
+  BPM --> YT
+  BPM --> FL
   PL --> ST
   LB --> ST
   YT --> YTDLP
@@ -70,10 +81,14 @@ flowchart TD
 |---|---|
 | [[index]] | Arranque, eventos de Discord, restauración y apagado |
 | [[config]] | Validación de entorno, `settings`, candado de instancia |
-| [[lib - player]] | Estado por servidor: cola, voz, reproducción, autoplay, persistencia |
+| [[lib - player]] | Estado por servidor: cola, voz, reproducción, autoplay, sesiones DJ, persistencia |
 | [[lib - ytdlp]] | Todo lo que toca yt-dlp/FFmpeg: resolver, abrir stream, seek, volumen |
 | [[lib - store]] | Persistencia JSON atómica con debounce |
 | [[lib - library]] | Playlists y favoritos por usuario |
+| [[lib - djmode]] | Curación de la sesión DJ: qué entra en el bloque siguiente (puro, sin red) |
+| [[lib - transition]] | Mezclador PCM y decisiones de los cruces de DJ (solo modo DJ) |
+| [[lib - bpm]] | Detección de BPM (FFT + autocorrelación) y caché por URL |
+| [[lib - filters]] | DSP puro de las transiciones: atempo, envolventes, biquads, eco |
 | [[lib - dj]] | Rol de DJ: decide quién puede usar comandos fuertes |
 | [[lib - ui]] | Panel de control (embed + botones) |
 | [[lib - commands]] | Carga dinámica de `commands/` |

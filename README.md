@@ -2,7 +2,7 @@
 
 # 🎵 Bot de Música para Discord
 
-**Reproduce YouTube en tus canales de voz, con cola por servidor, panel de botones, playlists, favoritos, radio infinita y reanudación tras reinicios.**
+**Reproduce YouTube en tus canales de voz, con cola por servidor, panel de botones, playlists, favoritos, radio infinita, modo DJ con cruces de mezcla y reanudación tras reinicios.**
 
 ![Node.js](https://img.shields.io/badge/node-%E2%89%A5%2022.12-339933?logo=node.js&logoColor=white)
 ![discord.js](https://img.shields.io/badge/discord.js-v14-5865F2?logo=discord&logoColor=white)
@@ -31,11 +31,12 @@
 - 🔎 **Selector de resultados**: `/play` con texto ofrece los mejores resultados en un menú (las URLs van directas).
 - 📃 **`/queue` paginado** con botones, para colas largas.
 - 🖼️ **Carátulas** en el panel y en `/nowplaying`, con mención real de quien pidió la canción.
-- 🗳️ **Voto-skip**: con 3 o más oyentes, saltar la canción exige mayoría.
 - 🎚️ **Rol DJ opcional** (`/settings dj`): con rol configurado y 2+ oyentes, `stop`, `skip`, `volume`, `clear` y `loop` son solo de DJ.
 - 📈 **`/status`** con latencia, uptime, servidores, cola y versiones.
 - 💾 **Persistencia**: ajustes, historial, playlists y favoritos en disco; la cola y la **posición** sobreviven a un reinicio (reanudación automática).
 - 📻 **Autoplay (radio infinita)**: al acabar la cola, encola canciones relacionadas. Desactivado por defecto.
+- 🎧 **Modo DJ** (`/djmode`): sesión infinita personalizada que mezcla tus favoritos, playlists e historial con descubrimientos de YouTube en bloques de 6, y **rellena la cola antes de que se agote**. Manda sobre el autoplay; sin locución ni comentarios.
+- 🫧 **Cruces de DJ**: en el modo DJ, cada canción **se solapa** con la siguiente (cruce de 6 s con estilo `crossfade`, `bass` o `echo`) y la entrante se **empareja en BPM** con la saliente (se analiza el BPM y se ajusta el tempo automáticamente). Si no hay BPM fiable, la pista acaba en corte seco. Configurable por `.env` (`TRANSITIONS`, `TRANSITION_FADE_MS`…).
 - 🔊 **Volumen** de 0 a 200 %.
 - 🛡️ **Robusto**: reintentos ante los 403 intermitentes de YouTube, reconexión de voz, desconexión automática por inactividad o canal vacío, candado de instancia única y apagado ordenado.
 - 🔐 **Voz con cifrado E2EE (DAVE)**, obligatorio en Discord desde marzo de 2026.
@@ -121,6 +122,11 @@ Todo se configura con variables de entorno en `.env`. Solo las dos primeras son 
 | `DATA_DIR` | Carpeta de datos persistentes | `.data` |
 | `YTDLP_COOKIES` | Ruta a un `cookies.txt` para yt-dlp | — |
 | `YTDLP_PROXY` | Proxy para yt-dlp (p. ej. `socks5://127.0.0.1:1080`) | — |
+| `TRANSITIONS` | Cruces de DJ en el modo DJ (`false` = corte seco) | `true` |
+| `TRANSITION_FADE_MS` | Duración del cruce en ms (1000–15000) | `6000` |
+| `TRANSITION_LEAD_MS` | Margen para abrir la entrante antes, en ms (500–10000) | `3000` |
+| `TRANSITION_STYLE` | `auto` (rota), `crossfade`, `bass` o `echo` | `auto` |
+| `BPM_DETECT_SECONDS` | Segundos de audio analizados por canción para el BPM (5–30) | `15` |
 
 > 💡 Las **cookies** y el **proxy** solo hacen falta si YouTube bloquea tu IP (típico en servidores).
 
@@ -133,7 +139,7 @@ Todo se configura con variables de entorno en `.env`. Solo las dos primeras son 
 |---|---|
 | `/play <canción>` | Reproduce o encola una canción o playlist (nombre o URL, con autocompletado) |
 | `/playnext <canción>` | Inserta una canción justo después de la actual |
-| `/skip` | Salta la actual (con 3+ oyentes hace falta mayoría: voto) |
+| `/skip` | Salta la actual (sin votación: salta directo) |
 | `/skipto <posición>` | Salta a una posición de la cola (1 reinicia la actual) |
 | `/pause` · `/resume` | Pausa y reanuda |
 | `/stop` | Detiene la música y desconecta el bot |
@@ -154,6 +160,7 @@ Todo se configura con variables de entorno en `.env`. Solo las dos primeras son 
 |---|---|
 | `/volume <0-200>` | Ajusta el volumen (reabre la pista en el mismo punto; hay un corte breve) |
 | `/autoplay <on\|off>` | Radio infinita: encola relacionadas al terminar la cola |
+| `/djmode <on\|off>` | Sesión DJ: música infinita personalizada desde tus favoritos, playlists e historial (rellena sola; tiene prioridad sobre el autoplay) |
 
 ### Biblioteca (personal, por usuario)
 | Comando | Descripción |
@@ -181,10 +188,14 @@ Cada reproducción publica un mensaje con **⏮️ ⏯️ ⏭️ 🔁 🔀 ⏹�
 index.js                      Arranque, eventos de Discord y apagado ordenado
 config.js                     Validación de entorno, ajustes y candado de instancia única
 deploy-commands.js            Registro de slash commands
-commands/*.js                 Un archivo por comando (21)
+commands/*.js                 Un archivo por comando (22)
 events/interactionCreate.js   Enrutado de comandos, botones y autocompletado
 lib/
-├─ player.js                  Estado por servidor: cola, voz, reproducción, autoplay, persistencia
+├─ player.js                  Estado por servidor: cola, voz, reproducción, autoplay, modo DJ, cruces, persistencia
+├─ djmode.js                  Curación de la sesión DJ (bloques desde biblioteca + relacionadas)
+├─ transition.js              Mezclador de PCM y decisiones de los cruces (solo modo DJ)
+├─ bpm.js                     Detección de BPM (FFT + autocorrelación) y caché por URL
+├─ filters.js                 DSP de los cruces: atempo, envolventes, biquads, eco
 ├─ ytdlp.js                   Único punto de contacto con yt-dlp y FFmpeg
 ├─ store.js                   Persistencia JSON atómica con escritura diferida
 ├─ library.js                 Playlists y favoritos por usuario
@@ -200,6 +211,7 @@ vault/                        Documentación completa (Obsidian)
 - **Opus directo**: el audio de YouTube (WebM/Opus) se envía a Discord sin transcodificar; FFmpeg solo entra para volumen, seek o formatos no-Opus.
 - **Cola con `current` + `songs`**: la canción que suena va aparte de las que esperan.
 - **Datos aislados**: solo `lib/store.js` escribe en disco; solo `lib/ytdlp.js` lanza procesos.
+- **Cruces sin cortar la actual**: el mezclador de `lib/transition.js` recibe el PCM de las dos pistas a la vez; la saliente no para ni un frame. Si algo falla, se degrada a corte seco.
 - **Permisos graduales**: `allowOutsideVoice` (p. ej. `/help`) y `djOnly` (comandos fuertes) se declaran en cada comando.
 
 ## 💾 Persistencia
@@ -208,7 +220,7 @@ Los datos viven en `.data/` (configurable con `DATA_DIR`; no se versiona):
 
 | Archivo | Contenido |
 |---|---|
-| `guilds.json` | Ajustes por servidor (volumen, repetición, autoplay, rol DJ, canal) |
+| `guilds.json` | Ajustes por servidor (volumen, repetición, autoplay, modo DJ, rol DJ, canal) |
 | `queues.json` | Colas en curso, con la posición de reproducción |
 | `history.json` | Historial por servidor |
 | `library.json` | Playlists y favoritos por usuario |
@@ -252,6 +264,7 @@ Hay más casos, con su causa y solución, en [`vault/06 - Operaciones/Solución 
 El proyecto está **en desarrollo activo**. Lo que se ha comprobado con uso real es la reproducción básica; el resto de funciones están cubiertas por tests unitarios y están pendientes de una prueba completa en Discord. Limitaciones que conviene conocer:
 
 - Una URL con `list=` se trata siempre como playlist, incluidas las mixes automáticas de YouTube.
+- Los **cruces de DJ** solo funcionan con `/djmode` activo, y solo si se puede medir el BPM de las dos pistas (si no, corte seco). Están probados con tests, **no todavía en Discord con voz real**.
 - En los slash commands no se comprueba estar en el **mismo** canal de voz que el bot (los botones sí lo comprueban).
 - `/playnext` no ofrece selector de resultados (reproduce el primero); el selector es de `/play`.
 - Fuente única: **YouTube**. Pensado para uno o pocos servidores y una sola instancia.
@@ -260,7 +273,7 @@ La lista completa y priorizada está en [`vault/08 - Proyecto/Deuda técnica.md`
 
 ## 🧭 Hoja de ruta
 
-Hecho: **experiencia de usuario** ✅ (selector de resultados en `/play`, `/queue` paginado, rol DJ real, carátulas, voto para saltar, `/status`, `/help`). Orden acordado para lo que falta: **filtros de audio y `/seek`** → **despliegue** (Docker/PM2) → **extras** (i18n, letras, más fuentes). Detalle en [`vault/08 - Proyecto/Roadmap.md`](vault/08%20-%20Proyecto/Roadmap.md).
+Hecho: **experiencia de usuario** ✅ (selector de resultados en `/play`, `/queue` paginado, rol DJ real, carátulas, salto directo sin votación, `/status`, `/help`), **modo DJ** ✅ (`/djmode`) y **cruces de DJ con BPM empatado** ✅ (solo en el modo DJ, sin comando nuevo). Orden acordado para lo que falta: **filtros de audio y `/seek`** → **despliegue** (Docker/PM2) → **extras** (i18n, letras, más fuentes). Detalle en [`vault/08 - Proyecto/Roadmap.md`](vault/08%20-%20Proyecto/Roadmap.md).
 
 ## 📚 Documentación del proyecto
 

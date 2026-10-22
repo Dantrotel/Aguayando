@@ -1,7 +1,7 @@
 ---
 tags: [inicio, moc]
 aliases: [Inicio, Home, Índice]
-updated: 2026-10-07
+updated: 2026-10-22
 ---
 
 # 🎵 Bot de Música — Vault del proyecto
@@ -28,7 +28,7 @@ Documentación completa del bot de música para Discord. Está escrita para abri
 - [[Panel de control]] — embed y botones
 
 ## 03 · Módulos (código)
-[[index]] · [[config]] · [[lib - player]] · [[lib - ytdlp]] · [[lib - store]] · [[lib - library]] · [[lib - dj]] · [[lib - ui]] · [[lib - format]] · [[lib - logger]] · [[lib - commands]] · [[events - interactionCreate]] · [[deploy-commands]]
+[[index]] · [[config]] · [[lib - player]] · [[lib - ytdlp]] · [[lib - store]] · [[lib - library]] · [[lib - djmode]] · [[lib - transition]] · [[lib - bpm]] · [[lib - filters]] · [[lib - dj]] · [[lib - ui]] · [[lib - format]] · [[lib - logger]] · [[lib - commands]] · [[events - interactionCreate]] · [[deploy-commands]]
 
 ## 04 · Comandos
 - [[Referencia de comandos]] — tabla completa
@@ -42,7 +42,7 @@ Documentación completa del bot de música para Discord. Está escrita para abri
 - [[Guía de desarrollo]] · [[Calidad y CI]] · [[Ejecución y despliegue]] · [[Solución de problemas]]
 
 ## 07 · Decisiones (ADR)
-[[ADR-001 yt-dlp como backend]] · [[ADR-002 Opus directo sin FFmpeg]] · [[ADR-003 Reintentos ante 403]] · [[ADR-004 Persistencia JSON atómica]] · [[ADR-005 Cola con current y songs]] · [[ADR-006 Autoplay opt-in]] · [[ADR-007 Candado de instancia única]] · [[ADR-008 DAVE y voice 0.19]] · [[ADR-009 Apagado que guarda antes de destruir]] · [[ADR-010 Componentes por prefijo]] · [[ADR-011 Rol DJ y voto-skip]]
+[[ADR-001 yt-dlp como backend]] · [[ADR-002 Opus directo sin FFmpeg]] · [[ADR-003 Reintentos ante 403]] · [[ADR-004 Persistencia JSON atómica]] · [[ADR-005 Cola con current y songs]] · [[ADR-006 Autoplay opt-in]] · [[ADR-007 Candado de instancia única]] · [[ADR-008 DAVE y voice 0.19]] · [[ADR-009 Apagado que guarda antes de destruir]] · [[ADR-010 Componentes por prefijo]] · [[ADR-011 Rol DJ y voto-skip]] · [[ADR-012 Salto directo sin votación]] · [[ADR-013 Modo DJ sin locución]] · [[ADR-014 Transiciones cruzadas con emparejamiento de BPM]]
 
 ## 08 · Proyecto
 - [[Historial de fases]] — qué se hizo y cuándo
@@ -59,8 +59,8 @@ Documentación completa del bot de música para Discord. Está escrita para abri
 
 | Aspecto | Valor |
 |---|---|
-| Comandos | 21 |
-| Tests | 78 (`node:test`) |
+| Comandos | 22 |
+| Tests | 119 (`node:test`) |
 | Node requerido | ≥ 22.12 |
-| Fases completadas | 1–5, A, B, D |
-| Siguiente | Fase C (filtros + seek) — ver [[Roadmap]] |
+| Fases completadas | 1–5, A, B, D + modo DJ y transiciones de DJ |
+| Siguiente | Probar en vivo djMode/cruces → Fase C (filtros + seek) — ver [[Roadmap]] |
