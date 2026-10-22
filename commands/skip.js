@@ -1,5 +1,5 @@
 const { SlashCommandBuilder, MessageFlags } = require('discord.js');
-const { queues, registerSkipVote } = require('../lib/player');
+const { queues, skip } = require('../lib/player');
 
 module.exports = {
   category: 'Reproducción',
@@ -13,18 +13,17 @@ module.exports = {
       return interaction.reply({ content: '❌ No hay nada reproduciéndose.', flags: MessageFlags.Ephemeral });
     }
 
-    const vote = registerSkipVote(interaction.guildId, interaction.user.id, interaction.member.voice.channel);
-
-    if (vote.reason === 'wrong-channel') {
+    // Mismo criterio que los botones: hay que estar en el canal del bot si ya reproduce.
+    const userChannelId = interaction.member?.voice?.channelId ?? null;
+    const botChannelId = queue.channel?.id ?? queue.connection?.joinConfig?.channelId ?? null;
+    if (botChannelId && userChannelId !== botChannelId) {
       return interaction.reply({
         content: '❌ Debes estar en el mismo canal de voz que el bot.',
         flags: MessageFlags.Ephemeral,
       });
     }
-    // Con 3+ oyentes la decisión es de la mayoría.
-    if (!vote.skipped) {
-      return interaction.reply(`🗳️ Voto para saltar registrado: **${vote.votes}/${vote.needed}**.`);
-    }
+
+    skip(interaction.guildId, interaction.member?.voice?.channel ?? null);
     return interaction.reply('⏭️ Canción saltada.');
   },
 };

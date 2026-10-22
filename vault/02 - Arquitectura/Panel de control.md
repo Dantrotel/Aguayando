@@ -1,6 +1,6 @@
 ---
 tags: [arquitectura, ui]
-updated: 2026-10-07
+updated: 2026-10-10
 ---
 
 # Panel de control
@@ -16,7 +16,7 @@ Mensaje con **embed + 6 botones** que refleja la reproducción. Código en [[lib
 |---|---|---|
 | ⏮️ | `prev` | Reencola la anterior del historial y salta |
 | ⏸️/▶️ | `toggle` | Pausa/reanuda (el icono cambia según el estado) |
-| ⏭️ | `skip` | **Vota** el salto: con <3 oyentes salta; con 3+ exige mayoría |
+| ⏭️ | `skip` | Salta la actual (directo, sin votación) |
 | 🔁/🔂 | `loop` | Rota `off → track → queue → off` (azul si activo) |
 | 🔀 | `shuffle` | Mezcla la cola en espera |
 | ⏹️ | `stop` | Destruye la cola y quita los botones |
@@ -44,6 +44,6 @@ sequenceDiagram
 
 ## Limitaciones
 - El panel se redibuja tras un comando o evento, no inmediatamente tras reiniciar el bot.
-- El voto del botón de salto y el de `/skip` comparten los mismos votos (`queue.skipVotes`).
+- El botón ⏭️ y `/skip` hacen lo mismo: llaman a `skip(guildId, canal)` → [[ADR-012 Salto directo sin votación]].
 
 Ver: [[Comandos de reproducción]] · [[events - interactionCreate]]

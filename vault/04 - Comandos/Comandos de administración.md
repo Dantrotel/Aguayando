@@ -1,6 +1,6 @@
 ---
 tags: [comandos, admin]
-updated: 2026-10-07
+updated: 2026-10-21
 ---
 
 # Comandos de administración
@@ -18,8 +18,8 @@ Ajustes **por servidor**. Por defecto solo lo ve y usa quien tenga el permiso **
 
 Todo se guarda en `guilds.json` ([[Archivos de datos]]) y se carga al crear la cola de ese servidor.
 
-> [!warning] El rol de DJ aún no se aplica
-> `/settings dj` **solo almacena** el rol. Ningún comando ni botón lo comprueba todavía. Está previsto en la Fase D: con rol configurado y 2+ oyentes, solo el DJ usaría `stop`, `skip`, `volume`, `clear`, `loop`… → [[Roadmap]], [[Deuda técnica]].
+> [!success] El rol de DJ se aplica desde la Fase D
+> `/settings dj` guarda el rol en `guilds.json`; [[events - interactionCreate]] y el panel lo comprueban con `checkDj` de [[lib - dj]]: con rol configurado y **2+ oyentes**, solo DJ/moderador puede `stop`, `skip`, `volume`, `clear`, `loop` → [[ADR-011 Rol DJ y voto-skip]]. Con 1 oyente o sin rol, cualquiera.
 
 > [!note] Persistencia
 > El rol se guarda en la misma entrada que volumen/loop/autoplay. `persistGuild` **fusiona** en lugar de reemplazar, para no borrarlo (bug corregido el 2026-10-07, con test).

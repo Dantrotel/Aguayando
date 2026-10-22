@@ -1,7 +1,7 @@
 ---
 tags: [modulo, dj]
 file: lib/dj.js
-updated: 2026-10-07
+updated: 2026-10-10
 ---
 
 # `lib/dj.js`
@@ -31,7 +31,8 @@ if (error) return interaction.reply({ content: error, flags: MessageFlags.Epheme
 ## Quién lo usa
 - [[events - interactionCreate]] — aplica el flag `djOnly` del comando.
 - [[lib - ui]] — comprueba las acciones fuertes del panel (`skip`, `stop`, `loop`, `prev`).
-- [[lib - player]] — `countListeners` para contar oyentes en el voto-skip.
+
+> [!note] `countListeners` antes lo usaba también `lib/player` (voto-skip). Desde el 2026-10-10 el salto es directo y la función solo la consume este módulo → [[ADR-012 Salto directo sin votación]].
 
 Los comandos marcados con `djOnly: true` son exactamente `stop`, `skip`, `volume`, `clear` y `loop` (lista fijada en `test/commands.test.js`; `filter` se unirá en la Fase C).
 

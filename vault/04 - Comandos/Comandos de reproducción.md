@@ -1,6 +1,6 @@
 ---
 tags: [comandos]
-updated: 2026-10-07
+updated: 2026-10-10
 ---
 
 # Comandos de reproducción
@@ -34,13 +34,12 @@ Rechazos: cola llena (`MAX_QUEUE_SIZE`), canción demasiado larga (`MAX_SONG_DUR
 Como `/play`, pero la inserta en la posición 2 (justo tras la actual) con `playNext`. Comprueba duración máxima y cola llena. Sin cooldown. También llama siempre a `ensurePlaying`.
 
 ## `/skip` 🔒 ⚖️
-Pasa por **`registerSkipVote(guildId, userId, canalDelUsuario)`** (voto-skip → [[ADR-011 Rol DJ y voto-skip]]):
-- **< 3 oyentes** → salta directo (igual que siempre).
-- **≥ 3 oyentes** → cuenta el voto y responde «🗳️ Voto para saltar registrado: **x/y**»; al llegar a la mayoría (`floor(n/2)+1`) salta.
-- Quien no está en el canal del bot no vota («❌ Debes estar en el mismo canal…»).
-- Los votos caducan al cambiar de pista (`onTrackEnd` limpia `skipVotes`).
+Salto **directo**, sin votación (→ [[ADR-012 Salto directo sin votación]]):
+1. Sin `current` → «❌ No hay nada reproduciéndose» (efímero).
+2. **Estás en el canal del bot**: `member.voice.channelId` debe coincidir con `queue.channel.id` (o `connection.joinConfig.channelId`); si no, «❌ Debes estar en el mismo canal de voz que el bot.».
+3. `skip(guildId, canalDelUsuario)`: marca `skipFlag` y para el player → responde «⏭️ Canción saltada.».
 
-Por debajo llama a `skip(guildId, canalDelUsuario)`: marca `skipFlag` y para el player. No dispara el autoplay (es un salto manual). Si el player está *idle* (cola restaurada sin reproducir), avanza a la siguiente **a mano** y conecta al canal del usuario para reproducirla. El botón ⏭️ del panel comparte los mismos votos.
+No dispara el autoplay (es un salto manual). Si el player está *idle* (cola restaurada sin reproducir), avanza a la siguiente **a mano** y conecta al canal del usuario para reproducirla. El botón ⏭️ del panel hace exactamente lo mismo (con la comprobación de canal propia de los botones).
 
 ## `/skipto posicion:<n>` 🔒
 Posición sobre la lista completa (1 = actual). Pasa el canal del usuario por si la cola estaba detenida y hay que conectar.
